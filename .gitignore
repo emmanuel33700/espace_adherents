@@ -40,6 +40,8 @@ node/
 *prod.txt
 *int.txt
 
+back-end/api/publickey.txt
+back-end/scripts/keygen/publickey.txt
 
 
 ########################################
