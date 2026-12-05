@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -56,7 +57,9 @@ public class OAuth2ResourceServerConfigJwt extends ResourceServerConfigurerAdapt
         converter.setAccessTokenConverter(customAccessTokenConverter);
 
         //converter.setSigningKey("123");
-         final Resource resource = new ClassPathResource(env.getProperty("key.public"));
+        final String keyPath = env.getRequiredProperty("key.public");
+        final Resource file = new FileSystemResource(keyPath);
+        final Resource resource = file.exists() ? file : new ClassPathResource(keyPath);
          String publicKey = null;
          try {
          publicKey = IOUtils.toString(resource.getInputStream());
