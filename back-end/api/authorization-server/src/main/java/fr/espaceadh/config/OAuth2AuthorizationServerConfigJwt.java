@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.config.annotation.configurers.ClientDetailsServiceConfigurer;
@@ -102,8 +104,11 @@ public class OAuth2AuthorizationServerConfigJwt extends AuthorizationServerConfi
     @Bean
     public JwtAccessTokenConverter accessTokenConverter() {
         final JwtAccessTokenConverter converter = new JwtAccessTokenConverter();
-       // converter.setSigningKey("123");
-        final KeyStoreKeyFactory keyStoreKeyFactory = new KeyStoreKeyFactory(new ClassPathResource(env.getProperty("jks.keystore")), env.getProperty("jks.keypass").toCharArray());
+        final String keystorePath = env.getRequiredProperty("jks.keystore");
+        final Resource file = new FileSystemResource(keystorePath);
+        final Resource keystore = file.exists() ? file : new ClassPathResource(keystorePath);
+        final KeyStoreKeyFactory keyStoreKeyFactory =
+                new KeyStoreKeyFactory(keystore, env.getRequiredProperty("jks.keypass").toCharArray());
         converter.setKeyPair(keyStoreKeyFactory.getKeyPair(env.getProperty("jks.alias")));
         
         return converter;
