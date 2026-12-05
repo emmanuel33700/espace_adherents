@@ -21,8 +21,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @Configuration
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     
-    @Autowired
-    private Environment env;
     
   //  @Autowired
   //  private DataSource dataSource;
@@ -34,7 +32,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     private static final Logger logger = LoggerFactory.getLogger(WebSecurityConfig.class);
 
     @Autowired
-    public void globalUserDetails(final AuthenticationManagerBuilder auth) throws Exception {
+    public void globalUserDetails(final AuthenticationManagerBuilder auth, final DataSource dataSource) throws Exception {
         logger.info(" --> ######################### globalUserDetails");
 
         StringBuilder queryAuth = new StringBuilder();
@@ -48,7 +46,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             queryAuthority.append("   WHERE username = ? ");           
             
         
-        auth.jdbcAuthentication().dataSource(dataSource())
+        auth.jdbcAuthentication().dataSource(dataSource)
             .usersByUsernameQuery(queryAuth.toString())
                 .authoritiesByUsernameQuery(queryAuthority.toString())
         .passwordEncoder(new BCryptPasswordEncoder());                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
@@ -85,7 +83,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     
     
     @Bean
-    public DataSource dataSource() {
+    public static DataSource dataSource(Environment env) {
         final DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setDriverClassName(env.getProperty("jdbc.driverClassName"));
         dataSource.setUrl(env.getProperty("jdbc.url"));
