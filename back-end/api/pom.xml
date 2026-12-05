@@ -67,6 +67,7 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<postgresql.version>42.7.14</postgresql.version>
 		<oauth.version>2.3.6.RELEASE</oauth.version>
 		<jwt.version>1.0.10.RELEASE</jwt.version>
 		<swagger.version>2.9.2</swagger.version>
