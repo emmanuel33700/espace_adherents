@@ -4,7 +4,7 @@
     <groupId>fr.espaceadh</groupId>
     <artifactId>authorization-server</artifactId>
     <name>authorization-server</name>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
 
     <parent>
         <groupId>fr.espaceadh</groupId>

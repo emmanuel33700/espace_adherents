@@ -4,7 +4,7 @@
     <groupId>fr.espaceadh</groupId>
     <artifactId>resource-adherents</artifactId>
     <name>resource-adherents</name>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
 
     <parent>
         <groupId>fr.espaceadh</groupId>
@@ -161,6 +161,12 @@
                 <filtering>true</filtering>
             </resource>
         </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
     </build>
 
 </project>
