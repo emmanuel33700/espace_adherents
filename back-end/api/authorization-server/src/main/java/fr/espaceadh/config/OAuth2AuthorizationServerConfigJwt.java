@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
@@ -36,6 +37,7 @@ public class OAuth2AuthorizationServerConfigJwt extends AuthorizationServerConfi
     private static final Logger LOGGER = LoggerFactory.getLogger(OAuth2AuthorizationServerConfigJwt.class);  
     
     @Autowired
+    @Lazy
     @Qualifier("authenticationManagerBean")
     private AuthenticationManager authenticationManager;
 
