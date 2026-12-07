@@ -1,92 +1,112 @@
-import {Injectable, Injector} from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor, HttpErrorResponse,
-} from '@angular/common/http';
+import { Injectable, Injector } from '@angular/core';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { NbAuthOAuth2JWTToken, NbAuthService, NbAuthToken } from '@nebular/auth';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, finalize, map, shareReplay, switchMap } from 'rxjs/operators';
 
-import {Observable} from 'rxjs/Observable';
-import {NbAuthService, NbAuthToken} from '@nebular/auth';
-import {switchMap} from 'rxjs/operators';
-import {LoggerService} from './logger.service';
-import {Router} from '@angular/router';
-import 'rxjs/add/operator/catch';
-import 'rxjs/add/observable/throw';
-import { throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { PKCE_STRATEGY } from '../../../framework/auth/strategies/oauth2/pkce-strategy';
+
+const API_ROOTS = [
+  environment.resource_adherents,
+  environment.resource_authorization,
+  environment.resource_utilitaire,
+].map(root => root.replace(/\/$/, ''));
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
-  strategy: string = '';
+  private renewal: { accessToken: string; result: Observable<NbAuthToken> };
 
-  constructor(private authService: NbAuthService,
-              private loggerService: LoggerService,
-              private injector: Injector) {
-  }
+  constructor(private authService: NbAuthService, private injector: Injector) {}
 
-  /**
-   * Intercepte les requettes http
-   * @param request
-   * @param next
-   */
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (!API_ROOTS.some(root => request.url === root || request.url.startsWith(root + '/') ||
+        request.url.startsWith(root + '?')) || request.headers.has('Authorization')) {
+      return next.handle(request);
+    }
 
-    return this.authService.getToken()
-      .pipe(
-        switchMap((token: NbAuthToken) => {
-          if (token && token.getValue()) {
-            request = request.clone({
-              setHeaders: {
-                Authorization: `Bearer ${this.getClaims(token.getValue())}`,
-              },
+    return this.authService.getToken().pipe(
+      switchMap(token => {
+        if (!token.getValue()) {
+          return next.handle(request).pipe(
+            catchError(error => {
+              if (error.status === 401) {
+                const router = this.injector.get(Router);
+                if (router.isActive('/pages', false)) {
+                  router.navigateByUrl('/auth/login', { replaceUrl: true });
+                }
+              }
+              return throwError(error);
+            }),
+          );
+        }
+
+        return this.usableToken(token).pipe(
+          switchMap(usable => {
+            if (!usable) {
+              this.requireLogin(token);
+              return throwError(new Error('Votre session a expiré. Veuillez vous reconnecter.'));
+            }
+
+            const authenticated = request.clone({
+              setHeaders: { Authorization: 'Bearer ' + usable.getValue() },
             });
+            return next.handle(authenticated).pipe(
+              catchError(error => {
+                if (error.status === 401) {
+                  this.requireLogin(usable);
+                }
+                return throwError(error);
+              }),
+            );
+          }),
+        );
+      }),
+    );
+  }
+
+  private usableToken(token: NbAuthToken): Observable<NbAuthToken> {
+    if (token.getOwnerStrategyName() !== PKCE_STRATEGY) {
+      return of(null);
+    }
+    if (token.isValid()) {
+      return of(token);
+    }
+    if (!(token instanceof NbAuthOAuth2JWTToken) || !token.getRefreshToken()) {
+      return of(null);
+    }
+
+    const accessToken = token.getValue();
+    if (this.renewal && this.renewal.accessToken === accessToken) {
+      return this.renewal.result;
+    }
+
+    const renewal = {
+      accessToken,
+      result: this.authService.refreshToken(PKCE_STRATEGY, token).pipe(
+        map(result => result.isSuccess() ? result.getToken() : null),
+        finalize(() => {
+          if (this.renewal === renewal) {
+            this.renewal = undefined;
           }
-          return next.handle(request).catch(err => this.handleError(err));
         }),
-      );
-
+        shareReplay({ bufferSize: 1, refCount: false }),
+      ),
+    };
+    this.renewal = renewal;
+    return renewal.result;
   }
 
-
-  /**
-   *
-   * @param err
-   */
-  private handleError(err: HttpErrorResponse): Observable<any> {
-    let errorMsg;
-    if (err.error instanceof Error) {
-      // A client-side or network error occurred. Handle it accordingly.
-      errorMsg = `Erreru retour API: ${err.error.message}`;
-    } else {
-      // The backend returned an unsuccessful response code.
-      // The response body may contain clues as to what went wrong,
-      errorMsg = `Backend retourn le code http ${err.status}, avec body: ${err.error}`;
-    }
-    if (err.status === 401) {
-      this.loggerService.debug(' Deconnection de l\'utilisateur suite a token obsolete');
-   //   this.authService.logout('password')
-   //     .subscribe(() => {
-   //       this.loggerService.debug(' Deconnection');
-   //     });
-
-      this.injector.get(Router).navigateByUrl('/auth/login');
-    }
-    this.loggerService.error(errorMsg);
-    return throwError( errorMsg );
-// https://stackoverflow.com/questions/45464852/rxjs-observable-throw-is-not-a-function-angular4
-
+  private requireLogin(rejected: NbAuthToken): void {
+    this.authService.getToken().pipe(
+      switchMap(current => current.getValue() === rejected.getValue()
+        ? this.authService.logout(PKCE_STRATEGY)
+        : of(null)),
+    ).subscribe(result => {
+      if (result) {
+        this.injector.get(Router).navigateByUrl('/auth/login', { replaceUrl: true });
+      }
+    });
   }
-
-  /**
-   *
-   * @param rawToken
-   */
-  getClaims(rawToken: string): string {
-
-    this.loggerService.debug(rawToken);
-    const obj = JSON.parse(rawToken);
-    return obj.access_token;
-  }
-
-
 }

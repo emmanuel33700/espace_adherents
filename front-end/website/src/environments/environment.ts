@@ -15,8 +15,15 @@ export const environment = {
   resource_utilitaire: 'https://api.jalle-astro.fr/resource-utilitaire',
 
   endpoint_authorisation_serveur: 'https://api.jalle-astro.fr/authorization-server/oauth/',
-  as_clientId: 'espaceAdh',
-  as_clientSecret: 'secret',
+  as_clientId: 'espaceAdh-web',
+  // Une valeur vide utilise /auth/callback sous l’URL de base de l’application.
+  as_redirectUri: '',
+  as_scope: [
+    'ress-autorization-read', 'ress-autorization-write', 'ress-autorization-del',
+    'ress-adherent-admin', 'ress-adherent-read', 'ress-adherent-write', 'ress-adherent-del',
+    'ress-adhesion-admin', 'ress-adhesion-read', 'ress-adhesion-write', 'ress-adhesion-del',
+    'ress-communication-read',
+  ].join(' '),
 
 
   // Lien des dépots des photos de profil (attention a mettre le / en fin d'url)
