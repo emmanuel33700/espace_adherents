@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
 
-@SpringBootApplication(scanBasePackages = "fr.espaceadh")
+@SpringBootApplication(scanBasePackages = {"fr.espaceadh.config", "fr.espaceadh.dao"})
 public class AuthorizationServerApplication extends SpringBootServletInitializer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AuthorizationServerApplication.class);  

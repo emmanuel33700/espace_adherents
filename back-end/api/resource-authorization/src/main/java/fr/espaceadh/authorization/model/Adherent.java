@@ -30,7 +30,7 @@ import org.threeten.bp.OffsetDateTime;
  * Adherent
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2019-09-30T07:39:40.361Z[GMT]")
+@jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2019-09-30T07:39:40.361Z[GMT]")
 public class Adherent {
   @SerializedName("id")
   private Long id = null;

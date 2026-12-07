@@ -23,7 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import fr.espaceadh.security.CustomMethodSecurityExpressionRoot;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  *
@@ -42,13 +41,7 @@ public class AdherentMethodSecurityExpressionRoot extends CustomMethodSecurityEx
 
     public boolean isProprietraireDonnee(Long idAdh) {
 
-        Object principal = this.getAuthentication().getPrincipal();
-        String username = "";
-        if (principal instanceof UserDetails) {
-            username = ((UserDetails) principal).getUsername();
-        } else {
-            username = principal.toString();
-        }
+        String username = this.getAuthentication().getName();
 
         LOGGER.info("username {}", username);
 
@@ -96,13 +89,7 @@ public class AdherentMethodSecurityExpressionRoot extends CustomMethodSecurityEx
      * @return
      */
     private boolean peutAgirSurDonnee(Long idAdh) {
-        Object principal = this.getAuthentication().getPrincipal();
-        String username = "";
-        if (principal instanceof UserDetails) {
-            username = ((UserDetails) principal).getUsername();
-        } else {
-            username = principal.toString();
-        }
+        String username = this.getAuthentication().getName();
 
         LOGGER.info("username {}", username);
 

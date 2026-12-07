@@ -1,76 +1,46 @@
 package fr.espaceadh.security;
 
-import java.io.IOException;
-import java.io.InputStream;
-import org.apache.commons.io.IOUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.interfaces.RSAPublicKey;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.config.annotation.web.configuration.EnableResourceServer;
-import org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfigurerAdapter;
-import org.springframework.security.oauth2.config.annotation.web.configurers.ResourceServerSecurityConfigurer;
-import org.springframework.security.oauth2.provider.token.DefaultTokenServices;
-import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.oauth2.provider.token.store.JwtAccessTokenConverter;
-import org.springframework.security.oauth2.provider.token.store.JwtTokenStore;
+import org.springframework.security.converter.RsaKeyConverters;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@EnableResourceServer
-@Import({CustomAccessTokenConverter.class, CorsFilter.class})
-public class OAuth2ResourceServerConfigJwt extends ResourceServerConfigurerAdapter {
-
-    @Autowired
-    private Environment env;
-
-    @Autowired
-    private CustomAccessTokenConverter customAccessTokenConverter;
-
-    @Override
-    public void configure(final HttpSecurity http) throws Exception {
-        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                .and()
-                .authorizeRequests().anyRequest().permitAll();
-    }
-
-    @Override
-    public void configure(final ResourceServerSecurityConfigurer config) {
-        config.tokenServices(tokenServices());
+@Import(CorsFilter.class)
+public class OAuth2ResourceServerConfigJwt {
+    @Bean
+    public SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+        return http.cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(new LegacyJwtAuthenticationConverter())))
+                .build();
     }
 
     @Bean
-    public TokenStore tokenStore() {
-        return new JwtTokenStore(accessTokenConverter());
-    }
-
-    @Bean
-    public JwtAccessTokenConverter accessTokenConverter() {
-        final JwtAccessTokenConverter converter = new JwtAccessTokenConverter();
-        converter.setAccessTokenConverter(customAccessTokenConverter);
-
-        final String keyPath = env.getRequiredProperty("key.public");
-        final Resource file = new FileSystemResource(keyPath);
-        final Resource resource = file.exists() ? file : new ClassPathResource(keyPath);
-        try (InputStream input = resource.getInputStream()) {
-            converter.setVerifierKey(IOUtils.toString(input));
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read JWT verification key: " + keyPath, e);
+    public JwtDecoder jwtDecoder(Environment env) throws java.io.IOException {
+        Path key = Path.of(env.getRequiredProperty("key.public"));
+        if (!key.isAbsolute()) {
+            Path envFile = Path.of(env.getProperty("ENV_FILE", ".env")).toAbsolutePath();
+            key = envFile.getParent().resolve(key).normalize();
         }
-        return converter;
-    }
-
-    @Bean
-    @Primary
-    public DefaultTokenServices tokenServices() {
-        final DefaultTokenServices defaultTokenServices = new DefaultTokenServices();
-        defaultTokenServices.setTokenStore(tokenStore());
-        return defaultTokenServices;
+        var resource = Files.exists(key)
+                ? new org.springframework.core.io.FileSystemResource(key)
+                : new org.springframework.core.io.ClassPathResource(env.getRequiredProperty("key.public"));
+        try (var input = resource.getInputStream()) {
+            RSAPublicKey publicKey = RsaKeyConverters.x509().convert(input);
+            return NimbusJwtDecoder.withPublicKey(publicKey).build();
+        }
     }
 }

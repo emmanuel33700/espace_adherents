@@ -25,7 +25,7 @@ import org.threeten.bp.OffsetDateTime;
  * Message
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2020-11-15T20:39:15.462Z[GMT]")
+@jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2020-11-15T20:39:15.462Z[GMT]")
 public class Message {
   @SerializedName("ArrivedAt")
   private OffsetDateTime arrivedAt = null;

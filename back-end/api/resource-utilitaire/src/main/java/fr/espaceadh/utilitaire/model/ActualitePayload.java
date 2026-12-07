@@ -1,6 +1,6 @@
 package fr.espaceadh.utilitaire.model;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 public record ActualitePayload(@NotBlank String libelleActualite) {
 }

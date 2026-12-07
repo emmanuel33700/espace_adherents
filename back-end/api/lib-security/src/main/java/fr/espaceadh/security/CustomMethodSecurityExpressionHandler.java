@@ -21,11 +21,20 @@ import org.springframework.security.access.expression.method.MethodSecurityExpre
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.provider.expression.OAuth2MethodSecurityExpressionHandler;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
 
-public class CustomMethodSecurityExpressionHandler extends OAuth2MethodSecurityExpressionHandler {
+public class CustomMethodSecurityExpressionHandler extends DefaultMethodSecurityExpressionHandler {
 
     private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
+
+    @Override
+    public org.springframework.expression.EvaluationContext createEvaluationContext(
+            java.util.function.Supplier<Authentication> authentication, MethodInvocation invocation) {
+        var context = (org.springframework.expression.spel.support.StandardEvaluationContext)
+                super.createEvaluationContext(authentication, invocation);
+        context.setRootObject(createSecurityExpressionRoot(authentication.get(), invocation));
+        return context;
+    }
 
     @Override
     protected MethodSecurityExpressionOperations createSecurityExpressionRoot(Authentication authentication, MethodInvocation invocation) {
