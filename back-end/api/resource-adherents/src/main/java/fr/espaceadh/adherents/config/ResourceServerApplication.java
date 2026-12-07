@@ -1,5 +1,7 @@
 package fr.espaceadh.adherents.config;
 
+import fr.espaceadh.security.OAuth2ResourceServerConfigJwt;
+
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
@@ -7,10 +9,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 @SpringBootApplication
+@Import({OAuth2ResourceServerConfigJwt.class})
 @ComponentScan ({"fr.espaceadh.adherents", "fr.espaceadh.lib.mail.impl.mailjet"})
 public class ResourceServerApplication extends SpringBootServletInitializer {
 

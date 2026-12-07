@@ -102,6 +102,7 @@
 	<modules>
 		<module>lib-mail</module>
 		<module>lib-adherent</module>
+		<module>lib-security</module>
 		<module>authorization-server</module>
 		<module>resource-authorization</module>
 		<module>resource-adherents</module>

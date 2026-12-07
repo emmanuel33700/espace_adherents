@@ -51,6 +51,7 @@ back-end/scripts/keygen/publickey.txt
 /dist
 /tmp
 /out-tsc
+.angular/
 
 # dependencies
 /node_modules
