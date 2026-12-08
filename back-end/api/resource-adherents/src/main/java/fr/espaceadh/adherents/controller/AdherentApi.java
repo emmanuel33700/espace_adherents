@@ -7,6 +7,7 @@ package fr.espaceadh.adherents.controller;
 
 import fr.espaceadh.adherents.model.*;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -29,7 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2020-11-14T09:31:23.328Z[GMT]")
-@Api(value = "adherent", description = "the adherent API")
+@Tag(name = "adherent", description = "the adherent API")
 public interface AdherentApi {
 
     @Operation(summary = "Ajouter un adhérent", description = "", security = {

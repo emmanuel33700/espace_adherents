@@ -25,6 +25,7 @@ import fr.espaceadh.authorization.model.ReinitAuthentification;
 import fr.espaceadh.authorization.model.Roles;
 import fr.espaceadh.authorization.model.Validation;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -42,7 +43,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2019-09-28T08:29:33.965Z[GMT]")
-@Api(value = "authentification", description = "the authentification API")
+@Tag(name = "authentification", description = "the authentification API")
 public interface AuthentificationApi {
 
 
