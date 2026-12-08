@@ -14,7 +14,7 @@ export const environment = {
   resource_authorization: 'https://apidev.jalle-astro.fr/resource-authorization',
   resource_utilitaire: 'https://apidev.jalle-astro.fr/resource-utilitaire',
 
-  endpoint_authorisation_serveur: 'https://api.jalle-astro.fr/authorization-server/oauth/',
+  endpoint_authorisation_serveur: 'https://apidev.jalle-astro.fr/authorization-server/oauth/',
   as_clientId: 'espaceAdh-web',
   // Une valeur vide utilise /auth/callback sous l’URL de base de l’application.
   as_redirectUri: '',
