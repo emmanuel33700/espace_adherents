@@ -1,4 +1,4 @@
-import { HttpBackend, HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ParamMap } from '@angular/router';
 import { NbAuthOAuth2JWTToken, NbAuthResult, NbAuthStrategy } from '@nebular/auth';
@@ -43,7 +43,9 @@ export class PkceStrategy extends NbAuthStrategy {
 
   authenticate(callback?: ParamMap): Observable<NbAuthResult> {
     return defer(() => callback ? this.exchangeCode(callback) : from(this.redirect())).pipe(
-      catchError(() => of(this.failure(LOGIN_ERROR))),
+      catchError(() => of(this.failure(callback
+        ? 'Impossible de reprendre la demande de connexion dans cet onglet. Relancez la connexion.'
+        : 'Impossible de préparer la redirection vers le serveur de connexion. Vérifiez que le stockage de session est disponible.'))),
     );
   }
 
@@ -79,6 +81,10 @@ export class PkceStrategy extends NbAuthStrategy {
   }
 
   private async redirect(): Promise<NbAuthResult> {
+    if (!this.browser.crypto?.subtle) {
+      return this.failure('La connexion nécessite un contexte sécurisé. Ouvrez le site en HTTPS ou utilisez localhost en développement.');
+    }
+
     const generation = this.generation;
     const verifier = this.randomValue();
     const state = this.randomValue();
@@ -116,8 +122,11 @@ export class PkceStrategy extends NbAuthStrategy {
         callback.getAll('state').length !== 1 || callback.get('state') !== transaction.state) {
       return of(this.failure('La demande de connexion a expiré ou est invalide. Veuillez réessayer.'));
     }
-    if (callback.has('error') || callback.getAll('code').length !== 1 || !callback.get('code')) {
-      return of(this.failure(LOGIN_ERROR));
+    if (callback.has('error')) {
+      return of(this.failure('Le serveur d’autorisation a refusé la demande de connexion.'));
+    }
+    if (callback.getAll('code').length !== 1 || !callback.get('code')) {
+      return of(this.failure('Le serveur d’autorisation n’a pas renvoyé de code de connexion valide.'));
     }
 
     return this.requestToken({
@@ -159,7 +168,15 @@ export class PkceStrategy extends NbAuthStrategy {
         }
         return new NbAuthResult(true, null, '/pages/dashboard', [], [], token);
       }),
-      catchError(() => of(this.failure(LOGIN_ERROR))),
+      catchError(error => {
+        if (error instanceof HttpErrorResponse && error.status === 0) {
+          return of(this.failure('Le navigateur n’a pas pu joindre le serveur de jetons. Vérifiez le réseau et la configuration CORS.'));
+        }
+        if (error instanceof HttpErrorResponse && error.status >= 400) {
+          return of(this.failure(`Le serveur de jetons a refusé l’échange (HTTP ${error.status}).`));
+        }
+        return of(this.failure('Le serveur d’autorisation n’a pas renvoyé de jeton utilisable.'));
+      }),
     );
   }
 
