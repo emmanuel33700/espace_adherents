@@ -1,44 +1,35 @@
 package fr.espaceadh.utilitaire.service;
 
 import fr.espaceadh.utilitaire.dao.ActualiteDao;
-import fr.espaceadh.utilitaire.dto.ActualiteDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
+import fr.espaceadh.utilitaire.model.Actualite;
+import java.util.List;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
 
 @Service
 @Transactional(readOnly = true)
-public class ActualiteServiceImpl implements  ActualiteService{
+public class ActualiteServiceImpl implements ActualiteService {
 
-    @Autowired
-    private Environment env;
+    private final ActualiteDao actualiteDao;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ActualiteServiceImpl.class);
-
-    @Autowired
-    private ActualiteDao  actualiteDao;
-
-    @Override
-    @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-    public boolean ajouterNouvelleActualite(ActualiteDto actualiteDto) {
-        return actualiteDao.ajouterNouvelleActualite(actualiteDto);
+    public ActualiteServiceImpl(ActualiteDao actualiteDao) {
+        this.actualiteDao = actualiteDao;
     }
 
     @Override
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-    public Collection<ActualiteDto> recupererActualiteActive() {
-        return actualiteDao.recupererActualiteActive();
+    @Transactional(rollbackFor = Exception.class)
+    public void creerActualite(String libelleActualite, long idAdherent) {
+        actualiteDao.creerActualite(libelleActualite, idAdherent);
     }
 
     @Override
-    @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-    public boolean supprimerActualite(int idActualite) {
-        return actualiteDao.supprimerActualite(idActualite);
+    public List<Actualite> listerActualites() {
+        return actualiteDao.listerActualites();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean supprimerActualite(long id) {
+        return actualiteDao.supprimerActualite(id);
     }
 }

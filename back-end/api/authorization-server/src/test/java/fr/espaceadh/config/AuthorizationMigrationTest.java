@@ -17,18 +17,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(classes = AuthorizationServerApplication.class, properties = {
-        "spring.profiles.active=migration-test", "oauth2.issuer=http://localhost/authorization-server",
+        "spring.profiles.active=migration-test", "server.port=0",
+        "logging.config=classpath:logback-test.xml", "oauth2.issuer=http://localhost/authorization-server",
         "oauth2.desktop.clientid=desktop", "oauth2.desktop.clientsecret=desktop-secret",
         "oauth2.desktop.accesstoken.validity=3600", "oauth2.desktop.refreshtoken.validity=36000",
         "oauth2.ress-adh.clientid=resource", "oauth2.ress-adh.clientsecret=resource-secret",
         "oauth2.ress-adh.accesstoken.validity=3600", "oauth2.ress-adh.refreshtoken.validity=36000",
-        "jks.keystore=../mytest.jks", "jks.alias=mytest", "jks.keypass=mypass"
+        "jks.keystore=src/main/resources/mytest.jks", "jks.alias=mytest", "jks.keypass=mypass"
 })
 @AutoConfigureMockMvc
 class AuthorizationMigrationTest {
@@ -41,12 +45,87 @@ class AuthorizationMigrationTest {
     @MockitoBean AuthorizationDao dao;
 
     @BeforeEach
-    void user() {
+    void mockMember() {
         when(users.loadUserByUsername("member@example.org")).thenReturn(User.withUsername("member@example.org")
                 .password(encoder.encode("member-password")).authorities("ADMIN", "CONSEIL").build());
         Authorization member = new Authorization();
         member.setIdAdherent("37");
         when(dao.getAuthorisation("member@example.org")).thenReturn(member);
+    }
+
+    @Test
+    void publicClientRequiresPkceAndIssuesMemberJwt() throws Exception {
+        String callback = "http://localhost:4200/auth/callback";
+        String verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        var authorize = get("/oauth/authorize").queryParam("client_id", "espaceAdh-web")
+                .queryParam("response_type", "code").queryParam("scope", "ress-adherent-read")
+                .queryParam("redirect_uri", callback).queryParam("state", "test-state")
+                .with(user(users.loadUserByUsername("member@example.org")));
+        mvc.perform(authorize).andExpect(result ->
+                assertThat(result.getResponse().getRedirectedUrl())
+                        .contains("invalid_request", "code_challenge"));
+        var redirect = mvc.perform(authorize
+                        .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+                        .queryParam("code_challenge_method", "S256"))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        var query = org.springframework.web.util.UriComponentsBuilder.fromUriString(redirect).build().getQueryParams();
+        assertThat(query.getFirst("state")).isEqualTo("test-state");
+        String code = query.getFirst("code");
+        assertThat(code).isNotBlank();
+        mvc.perform(exchangeCode(code, verifier + "x", callback)).andExpect(status().is4xxClientError());
+        mvc.perform(exchangeCode(code, verifier, callback + "/wrong")).andExpect(status().is4xxClientError());
+        // A failed redirect_uri check can invalidate the authorization code.
+        redirect = mvc.perform(authorize).andReturn().getResponse().getRedirectedUrl();
+        code = org.springframework.web.util.UriComponentsBuilder.fromUriString(redirect)
+                .build().getQueryParams().getFirst("code");
+        var response = mvc.perform(exchangeCode(code, verifier, callback)).andExpect(status().isOk())
+                .andExpect(jsonPath("refresh_token").doesNotExist()).andReturn().getResponse();
+        var jwt = decoder.decode(json.readTree(response.getContentAsString()).get("access_token").asText());
+        assertThat(jwt.getClaimAsString("idAdherent")).isEqualTo("37");
+        assertThat(jwt.getClaimAsString("authorities")).contains("ADMIN", "CONSEIL");
+        assertThat(jwt.getClaimAsStringList("scope")).containsExactly("ress-adherent-read");
+        mvc.perform(exchangeCode(code, verifier, callback)).andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void resumesAuthorizationAfterSpringLogin() throws Exception {
+        var request = mvc.perform(get("/authorization-server/oauth/authorize")
+                        .contextPath("/authorization-server").accept("text/html")
+                        .queryParam("response_type", "code").queryParam("client_id", "espaceAdh-web")
+                        .queryParam("redirect_uri", "http://localhost:4200/auth/callback")
+                        .queryParam("state", "login-state").queryParam("scope", "ress-adherent-read")
+                        .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+                        .queryParam("code_challenge_method", "S256"))
+                .andExpect(redirectedUrl("http://localhost/authorization-server/login"))
+                .andReturn().getRequest();
+        var session = (org.springframework.mock.web.MockHttpSession) request.getSession(false);
+        var resumed = mvc.perform(post("/authorization-server/login").contextPath("/authorization-server")
+                        .session(session).with(csrf()).param("username", "member@example.org")
+                        .param("password", "member-password"))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertThat(resumed).startsWith("http://localhost/authorization-server/oauth/authorize?");
+        mvc.perform(get(java.net.URI.create(resumed)).contextPath("/authorization-server").session(session))
+                .andExpect(redirectedUrlPattern("http://localhost:4200/auth/callback?code=*&state=login-state"));
+    }
+
+    @Test
+    void tokenCorsUsesFrontendOrigins() throws Exception {
+        mvc.perform(options("/authorization-server/oauth/token").contextPath("/authorization-server")
+                        .header("Origin", "http://localhost:4200")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type"))
+                .andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"));
+        mvc.perform(options("/authorization-server/oauth/token").contextPath("/authorization-server")
+                        .header("Origin", "https://unregistered.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder exchangeCode(
+            String code, String verifier, String callback) {
+        return post("/oauth/token").contentType("application/x-www-form-urlencoded")
+                .param("grant_type", "authorization_code").param("client_id", "espaceAdh-web")
+                .param("code", code).param("code_verifier", verifier).param("redirect_uri", callback);
     }
 
     @Test

@@ -1,18 +1,15 @@
-import {Component, Inject, OnInit} from '@angular/core';
-import {Router} from '@angular/router';
-import {
-  NbAuthResult,
-  NbAuthService,
-  NB_AUTH_OPTIONS,
-  nbAuthCreateToken,
-  NbAuthJWTToken,
-  NbAuthToken, NbAuthOAuth2Token,
-} from '@nebular/auth';
-import {getDeepFromObject} from '../../../framework/auth/helpers';
-import {AdherentService} from '../../../api/generated/adherents/services/adherent.service';
-import {LoggerService} from '../../@core/utils';
-import {TokenService} from '../../@core/utils/token.service';
-import {SaisonService} from '../../../api/generated/utilitaire/services/saison.service';
+import { Location } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { NbAuthService } from '@nebular/auth';
+import { forkJoin, of, Subject } from 'rxjs';
+import { catchError, switchMap, takeUntil, tap } from 'rxjs/operators';
+
+import { PKCE_STRATEGY } from '../../../framework/auth/strategies/oauth2/pkce-strategy';
+import { AdherentService } from '../../../api/generated/adherents/services/adherent.service';
+import { SaisonService } from '../../../api/generated/utilitaire/services/saison.service';
+import { LoggerService } from '../../@core/utils';
+import { TokenService } from '../../@core/utils/token.service';
 
 @Component({
     selector: 'ngx-playground-auth',
@@ -20,134 +17,86 @@ import {SaisonService} from '../../../api/generated/utilitaire/services/saison.s
     styleUrls: ['./login.component.scss'],
     standalone: false
 })
-
-
-export class LoginComponent implements OnInit {
-
-
-  token: NbAuthToken;
-  redirectDelay: number = 0;
-  showMessages: any = {};
-  strategy: string = '';
-
+export class LoginComponent implements OnInit, OnDestroy {
   errors: string[] = [];
-  messages: string[] = [];
-  user: any = {};
-  submitted: boolean = false;
+  submitted = false;
+  private readonly destroyed = new Subject<void>();
 
-
-  constructor(private authService: NbAuthService, @Inject(NB_AUTH_OPTIONS) protected options = {},
-              protected router: Router,
-              private adherentService: AdherentService,
-              private loggerService: LoggerService,
-              private tokenService: TokenService,
-              private saisonService: SaisonService) {
-    this.redirectDelay = this.getConfigValue('forms.login.redirectDelay');
-    this.showMessages = this.getConfigValue('forms.login.showMessages');
-    this.strategy = this.getConfigValue('forms.login.strategy');
-
-    this.authService.onTokenChange()
-      .subscribe((token: NbAuthOAuth2Token) => {
-        this.token = null;
-        if (token && token.isValid()) {
-          this.token = token;
-        }
-      });
-  }
-
+  constructor(
+    private authService: NbAuthService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private location: Location,
+    private adherentService: AdherentService,
+    private saisonService: SaisonService,
+    private loggerService: LoggerService,
+    private tokenService: TokenService,
+  ) {}
 
   ngOnInit(): void {
-    localStorage.clear();
+    const parent = this.route.parent.snapshot;
+    if (parent.data.logout) {
+      this.submitted = true;
+      this.authService.logout(PKCE_STRATEGY).subscribe(() =>
+        this.router.navigateByUrl('/auth/login', { replaceUrl: true }));
+    } else if (parent.data.oauthCallback) {
+      this.location.replaceState('/auth/' + parent.routeConfig.path);
+      this.login(parent.queryParamMap);
+    }
   }
 
-  login(): void {
-    this.errors = this.messages = [];
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
+
+  login(callback?: ParamMap): void {
+    this.errors = [];
     this.submitted = true;
 
-    this.authService.authenticate(this.strategy, this.user).subscribe((result: NbAuthResult) => {
-      this.submitted = false;
-      this.token = result.getToken();
-      if (result.isSuccess()) {
-        this.messages = result.getMessages();
-      } else {
-        this.errors = result.getErrors();
-      }
+    this.authService.authenticate(PKCE_STRATEGY, callback).pipe(
+      switchMap(result => {
+        if (!result.isSuccess()) {
+          this.errors = result.getErrors();
+          this.submitted = false;
+          return of(null);
+        }
+        if (!result.getToken()) {
+          return of(null);
+        }
 
-      const redirect = result.getRedirect();
-      if (redirect) {
-
-        const idAdh: number = this.tokenService.getIdAdherent();
-        this.miseEnSessionInfoAdherent(idAdh);
-
-        this.miseEnSessionRoleAdherent();
-
-        this.recupererSaisonCourant();
-
-        setTimeout(() => {
-          return this.router.navigateByUrl(redirect);
-        }, 1000);
-      }
-    });
+        return this.loadSession().pipe(
+          switchMap(() => this.authService.isAuthenticated()),
+          tap(authenticated => {
+            if (authenticated) {
+              this.router.navigateByUrl(result.getRedirect(), { replaceUrl: true });
+            }
+          }),
+        );
+      }),
+      takeUntil(this.destroyed),
+    ).subscribe();
   }
 
+  private loadSession() {
+    const id = this.tokenService.getIdAdherent();
+    localStorage.setItem('ROLE', this.tokenService.getRoleAdherent());
 
-  /**
-   * CHarger dans le local storage les informations de l'adhérent conencté
-   * @param idAdherents
-   */
-  miseEnSessionInfoAdherent(idAdherents: number) {
-    // recuperation des informations de l'adhérents
-    this.adherentService.getAdherent({
-      idadh: idAdherents,
-    }).subscribe(
-      (data) => {
-        localStorage.setItem('adherent', JSON.stringify(data));
-      },
-      (error) => {
-        this.loggerService.error(error);
-      },
-      () => {
-
-      });
-  }
-
-
-  logout() {
-    localStorage.clear();
-    this.authService.logout('password')
-      .subscribe(() => {
-        this.token = null;
-      });
-  }
-
-  getConfigValue(key: string): any {
-    return getDeepFromObject(this.options, key, null);
-  }
-
-  /**
-   * récupérer la saison courante
-   */
-  private recupererSaisonCourant() {
-    this.saisonService.getSaisonCourante()
-      .subscribe(
-        (data) => {
-          localStorage.setItem('id_annee_adhesion', String(data.id));
-        },
-        (error) => {
+    return forkJoin([
+      this.adherentService.getAdherent({ idadh: id }).pipe(
+        tap(adherent => localStorage.setItem('adherent', JSON.stringify(adherent))),
+        catchError(error => {
           this.loggerService.error(error);
-        },
-        () => {
-
-        });
-
+          return of(null);
+        }),
+      ),
+      this.saisonService.getSaisonCourante().pipe(
+        tap(saison => localStorage.setItem('id_annee_adhesion', String(saison.id))),
+        catchError(error => {
+          this.loggerService.error(error);
+          return of(null);
+        }),
+      ),
+    ]);
   }
-
-  /**
-   * Mise en session du groupe (droit) auquel appartien l'adhérent
-   */
-  private miseEnSessionRoleAdherent() {
-    const role: string = this.tokenService.getRoleAdherent();
-    localStorage.setItem('ROLE', role);
-  }
-
 }

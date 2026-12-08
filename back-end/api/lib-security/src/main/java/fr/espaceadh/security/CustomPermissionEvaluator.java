@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package fr.espaceadh.utilitaire.config;
+package fr.espaceadh.security;
 
 import java.io.Serializable;
 import org.springframework.security.access.PermissionEvaluator;
@@ -26,8 +26,7 @@ import org.springframework.security.core.GrantedAuthority;
  * @author emmanuel33700 https://github.com/emmanuel33700/espace_adherents
  */
 public class CustomPermissionEvaluator implements PermissionEvaluator {
-    
-    
+
     @Override
     public boolean hasPermission(Authentication auth, Object targetDomainObject, Object permission) {
         if ((auth == null) || (targetDomainObject == null) || !(permission instanceof String)) {
@@ -56,5 +55,4 @@ public class CustomPermissionEvaluator implements PermissionEvaluator {
         }
         return false;
     }
-    
 }

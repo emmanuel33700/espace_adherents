@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package fr.espaceadh.authorization.config;
+package fr.espaceadh.security;
 
 import java.util.Collection;
 import org.slf4j.Logger;
@@ -30,9 +30,8 @@ import org.springframework.security.core.GrantedAuthority;
  */
 public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot implements MethodSecurityExpressionOperations {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CustomMethodSecurityExpressionRoot.class);  
+    private static final Logger LOGGER = LoggerFactory.getLogger(CustomMethodSecurityExpressionRoot.class);
 
-    
     private Object filterObject;
     private Object returnObject;
     private Object target;
@@ -41,21 +40,18 @@ public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot i
         super(authentication);
     }
 
-
-
     public boolean isDansGroupe(String permission) {
-       
+
        Collection<GrantedAuthority> authorities = (Collection<GrantedAuthority>) this.getAuthentication().getAuthorities();
-       
+
        for(GrantedAuthority authoritie : authorities) {
            LOGGER.debug("authoritie {}", authoritie.toString());
             if (authoritie.getAuthority().contains(permission)) {
                 return true;
             }
-       }   
-        return false;   
+       }
+        return false;
     }
-
 
     @Override
     public Object getFilterObject() {
@@ -81,11 +77,8 @@ public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot i
     public void setReturnObject(Object obj) {
         this.returnObject = obj;
     }
-    
-    
+
     void setThis(Object target) {
         this.target = target;
     }
-
-    
 }

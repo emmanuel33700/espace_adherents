@@ -39,7 +39,74 @@ tags:
     externalDocs:
       description: Pour plus de détail
       url: 'http://plusdedétail.ht'
+  - name: Actualité
+    description: Gestion des actualités
 paths:
+  /actualite/information:
+    post:
+      tags: [Actualité]
+      summary: Créer une actualité
+      operationId: creerActualite
+      security:
+        - oAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualitePayload'
+      responses:
+        '201':
+          description: Actualité créée
+        '400':
+          description: Libellé invalide
+        '401':
+          description: Utilisateur non authentifié
+        '403':
+          description: Droits insuffisants
+    get:
+      tags: [Actualité]
+      summary: Lister les actualités
+      operationId: listerActualites
+      security:
+        - oAuth: []
+      responses:
+        '200':
+          description: Liste des actualités
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Actualite'
+        '401':
+          description: Utilisateur non authentifié
+        '403':
+          description: Droits insuffisants
+  /actualite/information/{id}:
+    delete:
+      tags: [Actualité]
+      summary: Supprimer une actualité
+      operationId: supprimerActualite
+      security:
+        - oAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 30
+      responses:
+        '204':
+          description: Actualité supprimée
+        '401':
+          description: Utilisateur non authentifié
+        '403':
+          description: Droits insuffisants
+        '404':
+          description: Actualité introuvable
   /agenda/evenement:
     post:
       tags:
@@ -1288,6 +1355,38 @@ paths:
                 $ref: '#/components/schemas/ApiResponse' 
 components:
   schemas:
+    ActualitePayload:
+      type: object
+      required: [libelleActualite]
+      properties:
+        libelleActualite:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          example: test
+    Actualite:
+      type: object
+      required: [id, libelleActualite, dateCreation, idAdherent, idAuthority]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 30
+        libelleActualite:
+          type: string
+          nullable: true
+          example: test
+        dateCreation:
+          type: string
+          format: date-time
+          example: '2026-12-07T00:00:00.000+01:00'
+        idAdherent:
+          type: integer
+          format: int64
+          example: 39
+        idAuthority:
+          type: string
+          example: '1'
     ApiResponse:
       type: object
       properties:

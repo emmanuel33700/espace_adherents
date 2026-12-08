@@ -42,6 +42,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2019-09-28T08:29:33.965Z[GMT]")
+@Api(value = "authentification", description = "the authentification API")
 public interface AuthentificationApi {
 
 

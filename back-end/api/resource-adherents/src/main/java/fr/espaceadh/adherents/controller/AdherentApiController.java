@@ -276,6 +276,7 @@ public class AdherentApiController implements AdherentApi {
      */
     public ResponseEntity<Adherent> getAdherent(@Parameter(description = "id de la personne à modifier",required=true) @PathVariable("idadh") Long idadh) {
         
+        LOGGER.info("Consultation d'une fiche adhérent");
         AdherentDto dto = this.adherentService.recupererAdherent(idadh);
         
         if (dto == null){

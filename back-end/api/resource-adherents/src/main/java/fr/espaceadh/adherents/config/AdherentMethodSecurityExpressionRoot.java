@@ -19,59 +19,50 @@ package fr.espaceadh.adherents.config;
 import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.dto.LienAdherentsDto;
 import fr.espaceadh.adherents.service.AdherentService;
-import java.util.Collection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.expression.SecurityExpressionRoot;
-import org.springframework.security.access.expression.method.MethodSecurityExpressionOperations;
+import fr.espaceadh.security.CustomMethodSecurityExpressionRoot;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 
 /**
  *
  * @author emmanuel33700 https://github.com/emmanuel33700/espace_adherents
  */
-public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot implements MethodSecurityExpressionOperations {
+public class AdherentMethodSecurityExpressionRoot extends CustomMethodSecurityExpressionRoot {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CustomMethodSecurityExpressionRoot.class);  
+    private static final Logger LOGGER = LoggerFactory.getLogger(AdherentMethodSecurityExpressionRoot.class);
 
-    protected AdherentService adherentService;
-    
-    private Object filterObject;
-    private Object returnObject;
-    private Object target;
+    private final AdherentService adherentService;
 
-    public CustomMethodSecurityExpressionRoot(Authentication authentication) {
+    AdherentMethodSecurityExpressionRoot(Authentication authentication, AdherentService adherentService) {
         super(authentication);
+        this.adherentService = adherentService;
     }
 
-
     public boolean isProprietraireDonnee(Long idAdh) {
-       
+
         String username = this.getAuthentication().getName();
-        
+
         LOGGER.info("username {}", username);
-        
-        
+
         AdherentDto adh = adherentService.recupererAdherent(idAdh);
-        
+
         if (adh != null){
             boolean estAutorisie = username.equalsIgnoreCase(adh.getEmail());
             if (!estAutorisie) LOGGER.warn("Tentative de piratage sur idAdh {} avec le login {}", idAdh, username);
             return estAutorisie;
         }
          return false;
-        
+
     }
-    
+
     /**
      * Vérification si une personne est propriétaire d'une donnée ou peut agir sur la donnée d'un autre personne
      * @param idAdh
-     * @return 
+     * @return
      */
     public boolean isProprietraireOuPeutAgirSurDonnee(Long idAdh) {
-        
-        
+
         /**
          * Vérifier sur c'est le propriétaire de la donnée
          */
@@ -79,93 +70,36 @@ public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot i
             return true;
         }
 
-        
         /**
          * Sinon vérifie si il existe un liend qui donne le doit d'agir sur la donnée
          */
         else if (this.peutAgirSurDonnee(idAdh)){
             return true;
         }
-        
+
         else  {
             return false;
         }
 
-        
     }
-    
+
     /**
      * Vérifier si une personne peut agir sur une donnée d'une autre personne
      * @param idAdh
-     * @return 
+     * @return
      */
     private boolean peutAgirSurDonnee(Long idAdh) {
         String username = this.getAuthentication().getName();
-        
+
         LOGGER.info("username {}", username);
-        
-        
-        AdherentDto adhRepresentant = adherentService.recupererAdherent(username); 
-        
-        
+
+        AdherentDto adhRepresentant = adherentService.recupererAdherent(username);
+
         LienAdherentsDto lienADh = adherentService.getLienAdherent(adhRepresentant.getId(), idAdh);
         if (lienADh != null && lienADh.getIdAdhRepresentant() == adhRepresentant.getId() && lienADh.getIdAdhRepresente() == idAdh) {
             return true;
         }
-        
+
         return false;
     }
-    
-
-    public boolean isDansGroupe(String permission) {
-       
-       Collection<GrantedAuthority> authorities = (Collection<GrantedAuthority>) this.getAuthentication().getAuthorities();
-       
-       for(GrantedAuthority authoritie : authorities) {
-           LOGGER.debug("authoritie {}", authoritie.toString());
-            if (authoritie.getAuthority().contains(permission)) {
-                return true;
-            }
-       }   
-        return false;   
-    }
-
-
-    @Override
-    public Object getFilterObject() {
-        return this.filterObject;
-    }
-
-    @Override
-    public Object getReturnObject() {
-        return this.returnObject;
-    }
-
-    @Override
-    public Object getThis() {
-        return this;
-    }
-
-    @Override
-    public void setFilterObject(Object obj) {
-        this.filterObject = obj;
-    }
-
-    @Override
-    public void setReturnObject(Object obj) {
-        this.returnObject = obj;
-    }
-    
-    
-    void setThis(Object target) {
-        this.target = target;
-    }
-
-    
-    public void setAdherentService(AdherentService adherentService) {
-        this.adherentService = adherentService;
-    }
-
-
-    
 }

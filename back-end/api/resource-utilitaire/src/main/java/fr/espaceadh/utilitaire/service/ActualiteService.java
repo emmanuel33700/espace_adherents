@@ -1,24 +1,13 @@
 package fr.espaceadh.utilitaire.service;
 
-import fr.espaceadh.utilitaire.dto.ActualiteDto;
-
-import java.util.Collection;
+import fr.espaceadh.utilitaire.model.Actualite;
+import java.util.List;
 
 public interface ActualiteService {
 
-    /**
-     * Ajouter une nouvelle actualité
-     * @param actualiteDto
-     * @return
-     */
-    boolean ajouterNouvelleActualite(ActualiteDto actualiteDto);
+    void creerActualite(String libelleActualite, long idAdherent);
 
-    /**
-     * Recupérer la liste des actualité toujours active
-     * @return
-     */
-    Collection<ActualiteDto> recupererActualiteActive();
+    List<Actualite> listerActualites();
 
-
-    boolean supprimerActualite (int idActualite);
+    boolean supprimerActualite(long id);
 }

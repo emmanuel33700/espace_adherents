@@ -14,24 +14,19 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package fr.espaceadh.adherents.config;
+package fr.espaceadh.security;
 
-import fr.espaceadh.adherents.service.AdherentService;
 import org.aopalliance.intercept.MethodInvocation;
-import org.springframework.context.ApplicationContext;
-import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
 import org.springframework.security.access.expression.method.MethodSecurityExpressionOperations;
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
 
+public class CustomMethodSecurityExpressionHandler extends DefaultMethodSecurityExpressionHandler {
 
-/**
- *
- * @author emmanuel33700 https://github.com/emmanuel33700/espace_adherents
- * DefaultMethodSecurityExpressionHandler
- */
-public class CustomMethodSecurityExpressionHandler  extends DefaultMethodSecurityExpressionHandler  {
+    private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
+
     @Override
     public org.springframework.expression.EvaluationContext createEvaluationContext(
             java.util.function.Supplier<Authentication> authentication, MethodInvocation invocation) {
@@ -41,27 +36,16 @@ public class CustomMethodSecurityExpressionHandler  extends DefaultMethodSecurit
         return context;
     }
 
-    private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
-    
-    private ApplicationContext applicationContext;
-    
     @Override
     protected MethodSecurityExpressionOperations createSecurityExpressionRoot(Authentication authentication, MethodInvocation invocation) {
-        CustomMethodSecurityExpressionRoot root =   new CustomMethodSecurityExpressionRoot(authentication);
+        CustomMethodSecurityExpressionRoot root = createRoot(authentication);
         root.setPermissionEvaluator(getPermissionEvaluator());
-        root.setTrustResolver(this.trustResolver);
+        root.setTrustResolver(trustResolver);
         root.setRoleHierarchy(getRoleHierarchy());
-        
-        root.setAdherentService(applicationContext.getBean(AdherentService.class));
-        
         return root;
     }
-    
-    
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext){
-        super.setApplicationContext(applicationContext);
-        this.applicationContext = applicationContext;
+
+    protected CustomMethodSecurityExpressionRoot createRoot(Authentication authentication) {
+        return new CustomMethodSecurityExpressionRoot(authentication);
     }
-    
 }

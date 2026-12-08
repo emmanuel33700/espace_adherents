@@ -1,118 +1,59 @@
 package fr.espaceadh.utilitaire.dao;
 
-import fr.espaceadh.utilitaire.dto.ActualiteDto;
-import fr.espaceadh.utilitaire.dto.EvenementSyntheseDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.RowMapper;
+import fr.espaceadh.utilitaire.model.Actualite;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import javax.sql.DataSource;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
 import org.springframework.stereotype.Repository;
 
-import javax.sql.DataSource;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.Collection;
-import java.util.Date;
-
 @Repository
-public class ActualiteDaoImpl extends JdbcDaoSupport implements ActualiteDao{
+public class ActualiteDaoImpl extends JdbcDaoSupport implements ActualiteDao {
 
+    private static final int ID_AUTHORITY = 1;
+    private static final ZoneId FUSEAU_ACTUALITES = ZoneId.of("Europe/Paris");
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ActualiteDaoImpl.class);
-
-    @Autowired
     public ActualiteDaoImpl(DataSource dataSource) {
-        this.setDataSource(dataSource);
-    }
-
-
-    @Override
-    public boolean ajouterNouvelleActualite(ActualiteDto actualiteDto) {
-        StringBuilder query = new StringBuilder();
-        query.append(" INSERT INTO public.t_information(  ");
-        query.append("           id_information, information, date_enregistrement, fk_id_adherent, fk_id_type_authority)");
-        query.append(" VALUES (?, ?, now(), ?, ?) ");
-
-
-        int nbCreation;
-        nbCreation = this.getJdbcTemplate().update(query.toString(),
-                this.recupererIdInformation(),
-                actualiteDto.getLibelleActualite(),
-                actualiteDto.getIdAdherent(),
-                actualiteDto.getIdAuthority()
-        );
-
-        if (nbCreation == 1) {
-            return true;
-        } else {
-            LOGGER.error("Erreur lors de la creation d'une actualité : nombre de ligne crée {} ", nbCreation);
-        }
-        return false;
-    }
-
-    /**
-     * recupérer un nouvel id information
-     * @return id infroamtion
-     */
-    private long recupererIdInformation(){
-        StringBuilder query = new StringBuilder()
-                .append(" select nextval('seq_information') ");
-
-        final long idActualite = this.getJdbcTemplate().queryForObject(query.toString(),  Long.class);
-
-        return  idActualite;
+        setDataSource(dataSource);
     }
 
     @Override
-    public Collection<ActualiteDto> recupererActualiteActive() {
-
-        Collection<ActualiteDto> lst;
-
+    public void creerActualite(String libelleActualite, long idAdherent) {
         StringBuilder query = new StringBuilder();
-        query.append(" select id_information, information, date_enregistrement, fk_id_adherent, fk_id_type_authority ");
-        query.append(" from t_information");
+        query.append("INSERT INTO public.t_information ");
+        query.append("(id_information, information, fk_id_adherent, fk_id_type_authority, date_enregistrement) ");
+        query.append("VALUES (nextval('public.seq_information'), ?, ?, ?, ?)");
 
-        lst = this.getJdbcTemplate().query(query.toString(), new ActualiteMapper());
-
-
-        return lst;
-
+        getJdbcTemplate().update(query.toString(), libelleActualite, idAdherent,
+                ID_AUTHORITY, LocalDate.now(FUSEAU_ACTUALITES));
     }
 
     @Override
-    public boolean supprimerActualite(int idActualite) {
+    public List<Actualite> listerActualites() {
         StringBuilder query = new StringBuilder();
-        query.append(" DELETE FROM t_information WHERE id_information = ? ");
+        query.append("SELECT id_information, information, date_enregistrement, fk_id_adherent, fk_id_type_authority ");
+        query.append("FROM public.t_information ");
+        query.append("ORDER BY date_enregistrement DESC, id_information DESC ");
+        query.append("LIMIT 1");
 
-        int nbSupression;
-        nbSupression = this.getJdbcTemplate().update(query.toString(),
-                idActualite
-        );
-
-        if (nbSupression == 1) {
-            return true;
-        } else {
-            LOGGER.error("Erreur lors de la suppression d'une actualité ", idActualite);
-        }
-        return false;
+        return getJdbcTemplate().query(query.toString(), (rs, rowNum) -> {
+                    LocalDate dateEnregistrement = rs.getObject("date_enregistrement", LocalDate.class);
+                    return new Actualite(
+                            rs.getLong("id_information"),
+                            rs.getString("information"),
+                            dateEnregistrement.atStartOfDay(FUSEAU_ACTUALITES).toOffsetDateTime(),
+                            rs.getLong("fk_id_adherent"),
+                            rs.getString("fk_id_type_authority"));
+                });
     }
 
-    public static final class ActualiteMapper implements RowMapper<ActualiteDto> {
+    @Override
+    public boolean supprimerActualite(long id) {
+        StringBuilder query = new StringBuilder();
+        query.append("DELETE FROM public.t_information ");
+        query.append("WHERE id_information = ?");
 
-        @Override
-        public ActualiteDto mapRow(ResultSet resultSet, int i) throws SQLException {
-            ActualiteDto dto = new ActualiteDto();
-
-            dto.setId(resultSet.getInt("id_information"));
-            dto.setLibelleActualite(resultSet.getString("information"));
-            dto.setDateCreation(new Date(resultSet.getTimestamp("date_enregistrement").getTime()));
-            dto.setIdAdherent(resultSet.getInt("fk_id_adherent"));
-            dto.setIdAuthority(resultSet.getInt("fk_id_type_authority"));
-
-            return dto;
-
-
-        }
+        return getJdbcTemplate().update(query.toString(), id) > 0;
     }
-    }
+}

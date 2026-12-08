@@ -1,8 +1,7 @@
 package fr.espaceadh.authorization.controller;
 
-import fr.espaceadh.authorization.config.CustomAccessTokenConverter;
-import fr.espaceadh.authorization.config.MethodSecurityConfig;
-import fr.espaceadh.authorization.config.OAuth2ResourceServerConfigJwt;
+import fr.espaceadh.security.PrePostMethodSecurityConfig;
+import fr.espaceadh.security.OAuth2ResourceServerConfigJwt;
 import fr.espaceadh.authorization.service.AuthentificationService;
 import java.time.Instant;
 import java.util.List;
@@ -22,13 +21,15 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(classes = ControllerMigrationTest.Application.class, properties = "spring.profiles.active=migration-test")
+@SpringBootTest(classes = ControllerMigrationTest.Application.class, properties = {
+        "spring.profiles.active=migration-test", "server.port=0",
+        "logging.config=classpath:logback-test.xml", "logging.level.org=WARN"})
 @AutoConfigureMockMvc
 class ControllerMigrationTest {
     @SpringBootConfiguration
     @EnableAutoConfiguration
-    @Import({AuthentificationApiController.class, MethodSecurityConfig.class,
-            OAuth2ResourceServerConfigJwt.class, CustomAccessTokenConverter.class})
+    @Import({AuthentificationApiController.class, PrePostMethodSecurityConfig.class,
+            OAuth2ResourceServerConfigJwt.class})
     static class Application { }
 
     @Autowired MockMvc mvc;

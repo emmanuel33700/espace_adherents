@@ -1,10 +1,11 @@
-package fr.espaceadh.adherents.config;
+package fr.espaceadh.security;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.interfaces.RSAPublicKey;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,14 +16,15 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@Import(CorsFilter.class)
 public class OAuth2ResourceServerConfigJwt {
     @Bean
-    public SecurityFilterChain apiSecurity(HttpSecurity http, CustomAccessTokenConverter converter) throws Exception {
+    public SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
         return http.cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
-                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(new LegacyJwtAuthenticationConverter())))
                 .build();
     }
 
@@ -33,7 +35,10 @@ public class OAuth2ResourceServerConfigJwt {
             Path envFile = Path.of(env.getProperty("ENV_FILE", ".env")).toAbsolutePath();
             key = envFile.getParent().resolve(key).normalize();
         }
-        try (var input = Files.newInputStream(key)) {
+        var resource = Files.exists(key)
+                ? new org.springframework.core.io.FileSystemResource(key)
+                : new org.springframework.core.io.ClassPathResource(env.getRequiredProperty("key.public"));
+        try (var input = resource.getInputStream()) {
             RSAPublicKey publicKey = RsaKeyConverters.x509().convert(input);
             return NimbusJwtDecoder.withPublicKey(publicKey).build();
         }

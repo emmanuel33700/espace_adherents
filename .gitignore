@@ -40,6 +40,8 @@ node/
 *prod.txt
 *int.txt
 
+privatekey.jks
+publickey.txt
 
 
 ########################################
@@ -49,6 +51,7 @@ node/
 /dist
 /tmp
 /out-tsc
+.angular/
 
 # dependencies
 /node_modules

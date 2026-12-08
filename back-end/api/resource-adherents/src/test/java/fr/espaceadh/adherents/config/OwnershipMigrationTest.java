@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 @SpringJUnitConfig(OwnershipMigrationTest.Config.class)
 class OwnershipMigrationTest {
     @Configuration
-    @Import(MethodSecurityConfig.class)
+    @Import(AdherentMethodSecurityConfig.class)
     static class Config {
         @Bean AdherentService adherentService() { return mock(AdherentService.class); }
         @Bean ProtectedData protectedData() { return new ProtectedData(); }

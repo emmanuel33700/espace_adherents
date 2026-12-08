@@ -47,7 +47,7 @@ import org.springframework.http.MediaType;
 
 @Configuration
 public class OAuth2AuthorizationServerConfigJwt {
-    static final Set<String> DESKTOP_SCOPES = Set.of(
+    static final Set<String> USER_SCOPES = Set.of(
             "ress-autorization-read", "ress-autorization-write", "ress-autorization-del",
             "ress-adherent-admin", "ress-adherent-read", "ress-adherent-write", "ress-adherent-del",
             "ress-adhesion-admin", "ress-adhesion-read", "ress-adhesion-write", "ress-adhesion-del",
@@ -84,7 +84,7 @@ public class OAuth2AuthorizationServerConfigJwt {
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .redirectUri("http://www.example.com").redirectUri("http://localhost:8089/")
-                .scopes(scopes -> scopes.addAll(DESKTOP_SCOPES))
+                .scopes(scopes -> scopes.addAll(USER_SCOPES))
                 .clientSettings(ClientSettings.builder().requireAuthorizationConsent(false).build())
                 .tokenSettings(tokenSettings(env, "oauth2.desktop")).build();
         RegisteredClient resource = RegisteredClient.withId("ress-adherents")
@@ -95,7 +95,15 @@ public class OAuth2AuthorizationServerConfigJwt {
                 .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                 .scope("ress-autorization-admin").scope("ress-adherent-read-client-credentials")
                 .tokenSettings(tokenSettings(env, "oauth2.ress-adh")).build();
-        return new InMemoryRegisteredClientRepository(desktop, resource);
+        RegisteredClient web = RegisteredClient.withId("web")
+                .clientId("espaceAdh-web")
+                .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .redirectUris(uris -> uris.addAll(java.util.List.of(CorsFilter.webRedirectUris(env))))
+                .scopes(scopes -> scopes.addAll(USER_SCOPES))
+                .clientSettings(ClientSettings.builder().requireProofKey(true).build())
+                .tokenSettings(tokenSettings(env, "oauth2.desktop")).build();
+        return new InMemoryRegisteredClientRepository(desktop, resource, web);
     }
 
     private TokenSettings tokenSettings(Environment env, String prefix) {

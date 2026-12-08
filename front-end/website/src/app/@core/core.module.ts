@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { NbAuthModule, NbDummyAuthStrategy } from '@nebular/auth';
 import { NbSecurityModule, NbRoleProvider } from '@nebular/security';
 import { of as observableOf } from 'rxjs';
+import { PkceStrategy } from '../../framework/auth/strategies/oauth2/pkce-strategy';
+import { environment } from '../../environments/environment';
 
 import { throwIfAlreadyLoaded } from './module-import-guard';
 import {
@@ -109,6 +111,12 @@ export const NB_CORE_PROVIDERS = [
   ...NbAuthModule.forRoot({
 
     strategies: [
+      PkceStrategy.setup({
+        baseEndpoint: environment.endpoint_authorisation_serveur,
+        clientId: environment.as_clientId,
+        redirectUri: environment.as_redirectUri,
+        scope: environment.as_scope,
+      }),
       NbDummyAuthStrategy.setup({
         name: 'email',
         delay: 3000,

@@ -1,10 +1,13 @@
-import {ExtraOptions, RouterModule, Routes} from '@angular/router';
+import {RouterModule, Routes} from '@angular/router';
 import { NgModule } from '@angular/core';
 
 import { AuthComponent } from './auth.component';
+import { OAUTH_CALLBACK_PATH } from '../../framework/auth/strategies/oauth2/pkce-strategy';
 
 
 
+
+const loginModule = () => import('./login/login.module').then(m => m.LoginModule);
 
 const routes: Routes = [{
   path: '',
@@ -12,8 +15,17 @@ const routes: Routes = [{
   children: [
     {
       path: 'login',
-      loadChildren: () => import('./login/login.module')
-        .then(m => m.LoginModule),
+      loadChildren: loginModule,
+    },
+    {
+      path: OAUTH_CALLBACK_PATH,
+      data: { oauthCallback: true },
+      loadChildren: loginModule,
+    },
+    {
+      path: 'logout',
+      data: { logout: true },
+      loadChildren: loginModule,
     },
     {
       path: 'register',
