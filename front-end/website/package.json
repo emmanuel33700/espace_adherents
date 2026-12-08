@@ -52,7 +52,7 @@
     "@nebular/theme": "17.0.0",
     "@types/ws": "^8.5.4",
     "bootstrap": "4.3.1",
-    "chart.js": "2.7.1",
+    "chart.js": "2.9.4",
     "classlist.js": "1.1.20150312",
     "core-js": "2.5.1",
     "echarts": "^4.0.2",
