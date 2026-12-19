@@ -76,4 +76,33 @@ class ControllerMigrationTest {
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600))
                 .claim("scope", scope).claim("authorities", roles).build();
     }
+
+    @Test
+    void publicAccountRequestsWithoutSession() throws Exception {
+        String login = "a+b@example.org";
+        String account = """
+                {"idAdh":37,"login":"a+b@example.org","password":"Example42"}
+                """;
+        mvc.perform(post("/authentification").contentType("application/json").content(account))
+                .andExpect(status().isCreated());
+        when(service.creerUser(any())).thenReturn(2);
+        mvc.perform(post("/authentification").contentType("application/json").content(account))
+                .andExpect(status().isForbidden());
+        when(service.demanderReinitialisationMotDePasse(login)).thenReturn(false, true);
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/authentification/resetPassword").contentType("application/json")
+                    .content("""
+                            {"login":"a+b@example.org"}
+                            """)).andExpect(status().isOk()).andExpect(content().string(""));
+        }
+        verify(service, times(2)).demanderReinitialisationMotDePasse(login);
+        String key = java.util.UUID.randomUUID().toString();
+        when(service.validerReinitialisationMotDePasse(eq(37), eq(key), anyString())).thenReturn(true, false);
+        for (int expected : new int[]{200, 403}) {
+            mvc.perform(post("/authentification/37/validerResetPassword").contentType("application/json")
+                    .content("""
+                            {"cleeValidation":"%s","password":"Example42"}
+                            """.formatted(key))).andExpect(status().is(expected));
+        }
+    }
 }

@@ -16,6 +16,7 @@
  */
 package fr.espaceadh.adherents.service;
 
+import fr.espaceadh.security.AccountLinks;
 import fr.espaceadh.adherents.dao.AdherentsDAO;
 import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.dto.AdhesionDto;
@@ -186,10 +187,7 @@ public class AdherentServiceImpl implements AdherentService{
                  HashMap<String, String> templateVariables = new HashMap<>();
                  templateVariables.put("adh_prenom", adhDto.getPrenom());
                  templateVariables.put("confirmation_link", 
-                         env.getProperty("validationmail.url")
-                                 .concat("?mail=").concat(adhDto.getEmail())
-                                 .concat("&id=").concat(Long.toString(idAdh))
-                 );
+                         AccountLinks.activation(env.getRequiredProperty("validationmail.url"), adhDto.getEmail(), idAdh));
                  mailIn.setTemplateVariables(templateVariables);
 
                  /** Sujet du mail **/

@@ -100,6 +100,6 @@ public interface userDao {
      * @param passwordEncode
      * @return
      */
-    boolean changerMotDePasse(int idUser, String passwordEncode);
+    boolean changerMotDePasse(int idUser, String passwordEncode, String clee, String nouvelleClee);
     
 }

@@ -103,7 +103,10 @@ public class AuthentificationApiController implements AuthentificationApi {
         
         UserDto dto = this.convertDto(body);
 
-        authentificationService.creerUser(dto);
+        int result = authentificationService.creerUser(dto);
+        if (result != 0) {
+            return new ResponseEntity<>(result == 2 ? HttpStatus.FORBIDDEN : HttpStatus.INTERNAL_SERVER_ERROR);
+        }
         
         return new ResponseEntity<Void>(HttpStatus.CREATED);
     }

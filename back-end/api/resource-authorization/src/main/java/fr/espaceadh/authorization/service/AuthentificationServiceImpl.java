@@ -16,6 +16,7 @@
  */
 package fr.espaceadh.authorization.service;
 
+import fr.espaceadh.security.AccountLinks;
 import fr.espaceadh.authorization.clientapi.adherents.JSON;
 import fr.espaceadh.authorization.dao.AuthoritiesDao;
 import fr.espaceadh.authorization.dao.userDao;
@@ -365,10 +366,7 @@ public class AuthentificationServiceImpl implements AuthentificationService {
         /* variables associées au tempalte **/
         HashMap<String, String> templateVariables = new HashMap<>();
         templateVariables.put("valid_psw_link",
-                env.getProperty("validation.password.url")
-                        .concat("?key=").concat(cleeValidation)
-                        .concat("&id=").concat(Integer.toString(userDto.getIdAdherent()))
-        );
+                AccountLinks.reset(env.getRequiredProperty("validation.password.url"), cleeValidation, userDto.getIdAdherent()));
         mailIn.setTemplateVariables(templateVariables);
 
         /** Sujet du mail **/
@@ -391,38 +389,7 @@ public class AuthentificationServiceImpl implements AuthentificationService {
     @Override
     @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public boolean validerReinitialisationMotDePasse(int idUser, String cleeValidation, String motDePasseEncode) {
-        UserDto userDto = this.userDao.lectureUtilisateur(idUser);
-
-        if (cleeValidation == null) {
-            this.LOGGER.error("Attention la clée de validation est null pour {} " , userDto.getUsername());
-            return false;
-        }
-
-        else if (cleeValidation.isEmpty()) {
-            this.LOGGER.error("Attention la clée de validation est vide pour {} " , userDto.getUsername());
-            return false;
-        }
-
-        else if (!userDto.getCleeModification().equals(cleeValidation)) {
-            this.LOGGER.error("Attention la clée de validation du changement de mot de passe pour {} est incorecte" , userDto.getUsername());
-            return false;
-        }
-
-        long curTimeInMs = userDto.getDateModifcationClee().getTime();
-        Date afterAddingMins = new Date(curTimeInMs + (10 * 60000)); // Ajout de 10 min
-
-        if (afterAddingMins.after(new Date())) {
-            this.LOGGER.error("Attention : delais de vidité de  clée de validation du changement de mot de passe pour {} est dépassé" , userDto.getUsername());
-            return false;
-        }
-
-        // changement du mot de passe
-        this.userDao.changerMotDePasse(idUser, motDePasseEncode);
-
-        // création d'une nouvelle clée pour éviter un nouveau changement de mot de passe
-        return this.userDao.enregistrerCleeModification(userDto.getIdAdherent(), UUID.randomUUID().toString());
-
+        return cleeValidation != null && !cleeValidation.isBlank()
+                && userDao.changerMotDePasse(idUser, motDePasseEncode, cleeValidation, UUID.randomUUID().toString());
     }
-
-
 }

@@ -169,6 +169,34 @@ sous cette même racine.
 | Préproduction | https://dev.jalle-astro.fr |
 | Production | URL HTTPS réelle de la racine du front de production |
 
+Exemple local des trois services qui produisent les liens publics
+
+```dotenv
+WEB_APP_BASE_URL=http://localhost:4200
+ADHERENTS_VALIDATIONMAIL_URL=http://localhost:4200/auth/register
+VALIDATION_PASSWORD_URL=http://localhost:4200/auth/validreinitpwd
+```
+
+Avec un déploiement sous `/site`, ajouter `/site` après le port ou le domaine
+dans les trois valeurs. Confirmer ces URL dans chaque environnement.
+`authorization-server` ajoute `auth/requestreset` à la racine.
+Les deux URL de courriel incluent déjà la route, sans requête ni fragment.
+`resource-adherents` appelle `lib-adherent` pour produire `confirmation_link`
+(`mail`, `id`). `resource-authorization` produit `valid_psw_link` (`key`, `id`).
+Aucun appel à cet envoi d’activation n’a été identifié pour
+`AUTHORIZATION_VALIDATIONMAIL_URL` ou `UTILITAIRE_VALIDATIONMAIL_URL`.
+
+Le proxy du front doit servir le fichier Angular `index.html` sur ouverture
+directe des routes sous `auth/`, en conservant le chemin et la requête.
+Tester les deux courriels dans un navigateur vierge, sans consigner les URL,
+clés ou mots de passe dans les journaux. Vérifier les CGU à l’activation,
+le retour à la connexion et le refus des clés incorrectes, réutilisées ou
+vieilles de dix minutes ou plus. Vérifier en PostgreSQL que
+`users.datemodificationclee` conserve l’heure (type timestamp).
+Confirmer pour chaque client l’URI exacte de retour `auth/callback` avec PKCE
+et tester `auth/logout`, la confirmation Spring, le POST avec CSRF et `/signed-out`.
+
+
 En préproduction, dans `/home/webuser/application/.env`, renseigner les deux
 variables indépendantes (conserver les autres callbacks autorisés si nécessaire).
 

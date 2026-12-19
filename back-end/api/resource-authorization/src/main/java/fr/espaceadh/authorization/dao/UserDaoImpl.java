@@ -305,16 +305,12 @@ public class UserDaoImpl extends JdbcDaoSupport implements userDao{
      * @return
      */
     @Override
-    public boolean changerMotDePasse(int idUser, String passwordEncode) {
-        StringBuilder query = new StringBuilder();
-        query.append(" UPDATE users ");
-        query.append(" SET password = ? ");
-        query.append(" WHERE idadherent = ? ");
-
-
-        int nbMaj = this.getJdbcTemplate().update(query.toString(), passwordEncode, idUser);
-        LOGGER.info("Nombre d'enregistrement : {}", nbMaj );
-        return true;
+    public boolean changerMotDePasse(int idUser, String passwordEncode, String clee, String nouvelleClee) {
+        return getJdbcTemplate().update("""
+                UPDATE users SET password = ?, cleemodification = ?, datemodificationclee = now()
+                WHERE idadherent = ? AND cleemodification = ?
+                  AND datemodificationclee > statement_timestamp() - interval '10 minutes'
+                """, passwordEncode, nouvelleClee, idUser, clee) == 1;
     }
 
 
