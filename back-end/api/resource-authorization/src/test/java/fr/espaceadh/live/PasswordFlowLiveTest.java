@@ -1,14 +1,14 @@
 package fr.espaceadh.live;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 //Before running this live test make sure both authorization server and first resource server are running   

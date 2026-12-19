@@ -16,8 +16,8 @@
  */
 package fr.espaceadh.test;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -27,13 +27,13 @@ import fr.espaceadh.security.ClientCredentialsTokens;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  *
  * @author emmanuel33700 https://github.com/emmanuel33700/espace_adherents
  */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration
 @TestPropertySource("classpath:application-dev.properties")
 public class AuthentificationLiveTest {
@@ -46,7 +46,7 @@ public class AuthentificationLiveTest {
     @Test
     public void testClientCredentials() {
         OAuth2AccessToken token = ClientCredentialsTokens.obtain(env);
-        org.junit.Assert.assertNotNull(token.getTokenValue());
+        org.junit.jupiter.api.Assertions.assertNotNull(token.getTokenValue());
     }
 
 }

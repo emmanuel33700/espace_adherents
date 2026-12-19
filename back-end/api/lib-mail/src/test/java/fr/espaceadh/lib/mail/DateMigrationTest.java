@@ -3,8 +3,8 @@ package fr.espaceadh.lib.mail;
 import fr.espaceadh.lib.mail.model.mailjet.Message;
 import fr.espaceadh.lib.mail.utilitaires.JSON;
 import java.time.OffsetDateTime;
-import org.junit.Test;
-import static org.junit.Assert.assertEquals;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class DateMigrationTest {
     @Test

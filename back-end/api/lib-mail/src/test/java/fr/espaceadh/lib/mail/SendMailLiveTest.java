@@ -15,9 +15,9 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
@@ -28,14 +28,14 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
 
 /**
  *
  * @author emmanuel
  */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 //@TestExecutionListeners({ DependencyInjectionTestExecutionListener.class})
 //@ComponentScan({ "fr.espaceadh.lib.mail" })
 //@ContextConfiguration(locations="classpath:config.xml")
@@ -86,7 +86,7 @@ public class SendMailLiveTest {
         Collection<MailOutDto> mailsOut = sendMail.sendMail(mailIn);
 
         for (MailOutDto mo : mailsOut) {
-            Assert.assertEquals("success", mo);
+            Assertions.assertEquals("success", mo);
         }
 
     }
@@ -161,7 +161,7 @@ public class SendMailLiveTest {
                     result = false;
                 }
             }
-            Assert.assertTrue(result);
+            Assertions.assertTrue(result);
 
         } catch (FileNotFoundException e) {
             e.printStackTrace();
