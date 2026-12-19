@@ -5,6 +5,7 @@ import { NbAuthService } from '@nebular/auth';
 import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, switchMap, takeUntil, tap } from 'rxjs/operators';
 
+import { environment } from '../../../environments/environment';
 import { PKCE_STRATEGY } from '../../../framework/auth/strategies/oauth2/pkce-strategy';
 import { AdherentService } from '../../../api/generated/adherents/services/adherent.service';
 import { SaisonService } from '../../../api/generated/utilitaire/services/saison.service';
@@ -37,8 +38,11 @@ export class LoginComponent implements OnInit, OnDestroy {
     const parent = this.route.parent.snapshot;
     if (parent.data.logout) {
       this.submitted = true;
-      this.authService.logout(PKCE_STRATEGY).subscribe(() =>
-        this.router.navigateByUrl('/auth/login', { replaceUrl: true }));
+      this.authService.logout(PKCE_STRATEGY).subscribe(() => {
+        // Spring confirms logout with a CSRF-protected POST in the browser session.
+        const logoutUrl = new URL('../logout', environment.endpoint_authorisation_serveur);
+        window.location.replace(logoutUrl.href);
+      });
     } else if (parent.data.oauthCallback) {
       this.location.replaceState('/auth/' + parent.routeConfig.path);
       this.login(parent.queryParamMap);
