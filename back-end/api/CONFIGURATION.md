@@ -150,3 +150,60 @@ bash ./start-resources-dev.sh stop && bash ./start-resources-dev.sh
 Actualiser aussi la copie du script dans /home/webuser/application si elle est utilisée.
 Depuis https://dev.jalle-astro.fr, vérifier que la connexion ouvre la page de login
 puis revient sur /auth/callback après authentification.
+
+## Connexion et déconnexion des adhérents
+
+Le serveur d’autorisation sert le formulaire, la confirmation de déconnexion
+et la page publique de fin de session. Open Sans et sa licence sont embarquées.
+Le proxy doit transmettre tout le contexte `/authorization-server`, y compris
+`/auth/account.css`, `/auth/open-sans.woff2` et `/signed-out`.
+
+Configurer `WEB_APP_BASE_URL` avec l’URL publique du site Angular, sans requête
+ni fragment. Le sous-chemin éventuel est conservé. La racine du site déclenche
+la connexion OAuth. La demande de réinitialisation utilise `auth/requestreset`
+sous cette même racine.
+
+| Environnement | WEB_APP_BASE_URL |
+| --- | --- |
+| Local (défaut) | http://localhost:4200 |
+| Préproduction | https://dev.jalle-astro.fr |
+| Production | URL HTTPS réelle de la racine du front de production |
+
+En préproduction, dans `/home/webuser/application/.env`, renseigner les deux
+variables indépendantes (conserver les autres callbacks autorisés si nécessaire).
+
+```dotenv
+WEB_APP_BASE_URL=https://dev.jalle-astro.fr
+OAUTH2_WEB_REDIRECT_URIS=https://dev.jalle-astro.fr/auth/callback
+```
+
+Après publication du code, depuis les sources à jour dans `back-end/api`,
+reconstruire le JAR avant de relancer les quatre services pendant la maintenance.
+
+```bash
+mvn -pl authorization-server -am package -DskipTests
+bash ./start-resources-dev.sh stop && bash ./start-resources-dev.sh
+```
+
+### Tests locaux avec un magasin temporaire
+
+Depuis `back-end/api`, avec Java 21, générer une seule fois cette clé de test.
+Le répertoire target est supprimé par Maven clean.
+
+```bash
+mkdir -p authorization-server/target
+keytool -genkeypair -keyalg RSA -alias mytest -storepass mypass -keypass mypass -dname CN=test -keystore authorization-server/target/oauth-test.jks -storetype JKS
+mvn -pl authorization-server -am test -Dtest.keystore=target/oauth-test.jks
+```
+
+### Recette navigateur
+
+Avec un navigateur en anglais, en navigation privée sur mobile et ordinateur,
+ouvrir la racine du front. Vérifier la page française, la tabulation, les erreurs
+de saisie et le lien public de réinitialisation. Repartir de la racine, essayer
+un mot de passe erroné puis le bon et vérifier le passage par le callback
+jusqu’au tableau de bord. Ouvrir la déconnexion, vérifier que la simple
+consultation conserve la session Spring, confirmer puis vérifier que le site
+attend le clic sur « Se reconnecter ». Cliquer immédiatement et vérifier que
+les identifiants sont de nouveau demandés et que l’ancien cookie de session
+ne permet plus de reprendre la connexion.

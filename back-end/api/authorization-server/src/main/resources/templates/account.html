@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${page == 'login' ? 'Authentification – Jalle Astronomie' : 'Déconnexion – Jalle Astronomie'}"></title>
+  <link rel="stylesheet" th:href="@{/auth/account.css}">
+</head>
+<body>
+<main>
+  <section aria-labelledby="title">
+    <h1 id="title">JALLE ASTRONOMIE</h1>
+    <th:block th:if="${page == 'login'}">
+      <p>Authentification avec votre e-mail et votre mot de passe</p>
+      <p role="alert" th:if="${alert}" th:text="${alert}"></p>
+      <p role="alert" th:if="${emailError != null or passwordError != null}">Vérifiez les champs indiqués.</p>
+      <form method="post" th:action="@{/login}" novalidate>
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="username" type="email" autocomplete="username" required
+               th:attr="aria-invalid=${emailError != null},aria-describedby=${emailError != null ? 'email-error' : null}">
+        <small id="email-error" th:if="${emailError}" th:text="${emailError}"></small>
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required
+               th:attr="aria-invalid=${passwordError != null},aria-describedby=${passwordError != null ? 'password-error' : null}">
+        <small id="password-error" th:if="${passwordError}" th:text="${passwordError}"></small>
+        <a th:href="${reset}">J’ai oublié mon mot de passe</a>
+        <button type="submit">Authentification</button>
+      </form>
+    </th:block>
+    <form th:if="${page == 'logout'}" method="post" th:action="@{/logout}">
+      <p>Voulez-vous vous déconnecter de votre espace adhérent ?</p>
+      <button type="submit">Se déconnecter</button>
+    </form>
+    <th:block th:if="${page == 'done'}">
+      <p role="status">Vous êtes déconnecté de votre espace adhérent.</p>
+      <a class="button" th:href="${front}">Se reconnecter</a>
+    </th:block>
+  </section>
+</main>
+</body>
+</html>

@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(classes = AuthorizationServerApplication.class, properties = {
+        "WEB_APP_BASE_URL=https://dev.jalle-astro.fr/site/",
         "OAUTH2_WEB_REDIRECT_URIS=http://localhost:4200/auth/callback,https://dev.jalle-astro.fr/auth/callback",
         "spring.profiles.active=migration-test", "server.port=0",
         "logging.config=classpath:logback-test.xml", "oauth2.issuer=http://localhost/authorization-server",
@@ -33,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "oauth2.desktop.accesstoken.validity=3600", "oauth2.desktop.refreshtoken.validity=36000",
         "oauth2.ress-adh.clientid=resource", "oauth2.ress-adh.clientsecret=resource-secret",
         "oauth2.ress-adh.accesstoken.validity=3600", "oauth2.ress-adh.refreshtoken.validity=36000",
-        "jks.keystore=src/main/resources/mytest.jks", "jks.alias=mytest", "jks.keypass=mypass"
+        "jks.keystore=${test.keystore:src/main/resources/mytest.jks}", "jks.alias=mytest", "jks.keypass=mypass"
 })
 @AutoConfigureMockMvc
 class AuthorizationMigrationTest {
@@ -52,6 +53,73 @@ class AuthorizationMigrationTest {
         Authorization member = new Authorization();
         member.setIdAdherent("37");
         when(dao.getAuthorisation("member@example.org")).thenReturn(member);
+    }
+
+    @Test
+    void rendersFrenchLoginUnderContextPath() throws Exception {
+        String html = mvc.perform(get("/authorization-server/login?error=arbitrary").contextPath("/authorization-server")
+                        .locale(java.util.Locale.ENGLISH)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("lang=\"fr\"", "action=\"/authorization-server/login\"", "name=\"_csrf\"",
+                "/authorization-server/auth/account.css", "https://dev.jalle-astro.fr/site/auth/requestreset",
+                "autocomplete=\"username\"", "autocomplete=\"current-password\"", "JALLE ASTRONOMIE")
+                .doesNotContain("arbitrary");
+        mvc.perform(get("/auth/account.css")).andExpect(status().isOk());
+        mvc.perform(get("/auth/open-sans.woff2")).andExpect(status().isOk());
+    }
+
+    @Test
+    void frenchErrorsAndCsrf() throws Exception {
+        for (String path : java.util.List.of("/login", "/logout")) {
+            mvc.perform(post(path)).andExpect(status().isForbidden())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("Votre session a expiré. Veuillez réessayer.")));
+        }
+        mvc.perform(post("/login").with(csrf())).andExpect(redirectedUrl("/login?error=email-password"));
+        String html = mvc.perform(get("/login?error=email-password")).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("Saisissez votre adresse e-mail.", "Saisissez votre mot de passe.",
+                "aria-describedby=\"email-error\"", "aria-describedby=\"password-error\"", "role=\"alert\"");
+        mvc.perform(post("/login").with(csrf()).param("username", "bad").param("password", "private"))
+                .andExpect(redirectedUrl("/login?error=format"));
+        mvc.perform(get("/login?error=format")).andExpect(content().string(
+                org.hamcrest.Matchers.containsString("Saisissez une adresse e-mail valide.")));
+        when(users.loadUserByUsername("offline@example.org")).thenThrow(new IllegalStateException("internal"));
+        mvc.perform(post("/login").with(csrf()).param("username", "offline@example.org").param("password", "private"))
+                .andExpect(redirectedUrl("/login?error=service"));
+        assertThat(mvc.perform(get("/login?error=service")).andReturn().getResponse().getContentAsString())
+                .contains("La connexion est momentanément indisponible. Veuillez réessayer plus tard.")
+                .doesNotContain("internal", "private");
+    }
+
+    @Test
+    void unknownAndDisabledMembersGetTheSameError() throws Exception {
+        when(users.loadUserByUsername("unknown@example.org")).thenThrow(
+                new org.springframework.security.core.userdetails.UsernameNotFoundException("unknown"));
+        when(users.loadUserByUsername("disabled@example.org")).thenReturn(
+                User.withUsername("disabled@example.org").password(encoder.encode("secret"))
+                        .disabled(true).authorities("MEMBER").build());
+        for (String name : java.util.List.of("unknown@example.org", "disabled@example.org")) {
+            mvc.perform(post("/login").with(csrf()).param("username", name).param("password", "secret"))
+                    .andExpect(redirectedUrl("/login?error=credentials"));
+        }
+    }
+
+    @Test
+    void logoutRequiresConfirmationAndInvalidatesSession() throws Exception {
+        var session = new org.springframework.mock.web.MockHttpSession();
+        mvc.perform(post("/login").session(session).with(csrf()).param("username", "member@example.org")
+                .param("password", "member-password")).andExpect(status().is3xxRedirection());
+        String html = mvc.perform(get("/authorization-server/logout").contextPath("/authorization-server")
+                .session(session)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("action=\"/authorization-server/logout\"", "name=\"_csrf\"", "Se déconnecter");
+        assertThat(session.getAttribute("SPRING_SECURITY_CONTEXT")).isNotNull();
+        var token = java.util.regex.Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(html);
+        assertThat(token.find()).isTrue();
+        mvc.perform(post("/authorization-server/logout").contextPath("/authorization-server")
+                        .session(session).param("_csrf", token.group(1)))
+                .andExpect(redirectedUrl("/authorization-server/signed-out"));
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(mvc.perform(get("/signed-out")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .contains("Vous êtes déconnecté de votre espace adhérent.", "Se reconnecter", "href=\"https://dev.jalle-astro.fr/site/\"");
     }
 
     @Test
@@ -113,6 +181,14 @@ class AuthorizationMigrationTest {
                 .andExpect(redirectedUrl("http://localhost/authorization-server/login"))
                 .andReturn().getRequest();
         var session = (org.springframework.mock.web.MockHttpSession) request.getSession(false);
+        mvc.perform(post("/authorization-server/login").contextPath("/authorization-server")
+                        .session(session).with(csrf()).param("username", "member@example.org")
+                        .param("password", "wrong"))
+                .andExpect(redirectedUrl("/authorization-server/login?error=credentials"));
+        mvc.perform(get("/authorization-server/login?error=credentials").contextPath("/authorization-server")
+                        .session(session).locale(java.util.Locale.ENGLISH))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Adresse e-mail ou mot de passe incorrect.")));
         var resumed = mvc.perform(post("/authorization-server/login").contextPath("/authorization-server")
                         .session(session).with(csrf()).param("username", "member@example.org")
                         .param("password", "member-password"))
