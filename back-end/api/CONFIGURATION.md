@@ -123,3 +123,30 @@ par exemple `/home/webuser/log` et `DEBUG`. Redémarrer les services après modi
 
 Les configurations `logback*.xml` sont exclues des ressources des JAR.
 Les tests conservent leur propre `logback-test.xml`, utilisé uniquement par Maven.
+
+## Redirection OAuth2 en préproduction
+
+Dans le fichier `SOURCE_DIR/.env` de préproduction, définir la variable suivante.
+Conserver les autres URI nécessaires sur la même ligne, séparées par des virgules.
+Le script copie ce fichier dans `APP_DIR` et Spring le charge au démarrage.
+Une variable exportée dans le shell est prioritaire. En local, laisser la variable
+absente pour conserver le callback localhost.
+
+```dotenv
+OAUTH2_WEB_REDIRECT_URIS=https://dev.jalle-astro.fr/auth/callback
+```
+
+Avant redémarrage, vérifier la liste du processus actif. Si le callback est déjà
+présent, examiner la réponse 400 et les journaux dans APP_DIR/logs/console/authorization-server.log
+et APP_DIR/logs/access/ avant tout changement. Le fichier APP_DIR/.env est écrasé au démarrage.
+
+Après mise à jour des sources, depuis back-end/api, avec les JAR déjà compilés,
+relancer les quatre services pendant une fenêtre de maintenance.
+
+```bash
+bash ./start-resources-dev.sh stop && bash ./start-resources-dev.sh
+```
+
+Actualiser aussi la copie du script dans /home/webuser/application si elle est utilisée.
+Depuis https://dev.jalle-astro.fr, vérifier que la connexion ouvre la page de login
+puis revient sur /auth/callback après authentification.

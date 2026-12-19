@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(classes = AuthorizationServerApplication.class, properties = {
+        "OAUTH2_WEB_REDIRECT_URIS=http://localhost:4200/auth/callback,https://dev.jalle-astro.fr/auth/callback",
         "spring.profiles.active=migration-test", "server.port=0",
         "logging.config=classpath:logback-test.xml", "oauth2.issuer=http://localhost/authorization-server",
         "oauth2.desktop.clientid=desktop", "oauth2.desktop.clientsecret=desktop-secret",
@@ -54,8 +55,21 @@ class AuthorizationMigrationTest {
     }
 
     @Test
+    void rejectsUnregisteredPreproductionCallbackWithTrailingSlash() throws Exception {
+        mvc.perform(get("/oauth/authorize").queryParam("client_id", "espaceAdh-web")
+                        .queryParam("response_type", "code").queryParam("scope", "ress-adherent-read")
+                        .queryParam("redirect_uri", "https://dev.jalle-astro.fr/auth/callback/")
+                        .queryParam("state", "test-state")
+                        .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+                        .queryParam("code_challenge_method", "S256")
+                        .with(user(users.loadUserByUsername("member@example.org"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(header().doesNotExist("Location"));
+    }
+
+    @Test
     void publicClientRequiresPkceAndIssuesMemberJwt() throws Exception {
-        String callback = "http://localhost:4200/auth/callback";
+        String callback = "https://dev.jalle-astro.fr/auth/callback";
         String verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
         var authorize = get("/oauth/authorize").queryParam("client_id", "espaceAdh-web")
                 .queryParam("response_type", "code").queryParam("scope", "ress-adherent-read")
