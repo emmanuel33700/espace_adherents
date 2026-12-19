@@ -13,8 +13,9 @@ usage() {
     cat <<'HELP'
 Usage : ./start-resources-dev.sh [--build] | stop
 
-Copie les JAR déjà générés et .env depuis les sources,
+Copie les JAR déjà générés depuis les sources,
 puis lance les quatre services en arrière-plan avec le profil dev.
+Le fichier APP_DIR/.env doit exister et reste inchangé.
 Les services continuent après la fermeture du terminal.
 Le statut de démarrage est vérifié dans les logs pendant 60 secondes maximum.
 Les requêtes HTTP sont journalisées dans APP_DIR/logs/access/.
@@ -102,6 +103,11 @@ command -v "$JAVA_BIN" >/dev/null 2>&1 || {
 JAVA_BIN="$(command -v "$JAVA_BIN")"
 [[ "$JAVA_BIN" = /* ]] || JAVA_BIN="$PWD/$JAVA_BIN"
 
+if [[ ! -f "$APP_DIR/.env" || ! -r "$APP_DIR/.env" ]]; then
+    echo "Configuration absente ou illisible : $APP_DIR/.env" >&2
+    exit 1
+fi
+
 if $BUILD; then
     git -C "$SOURCE_DIR" pull --ff-only
     (cd "$SOURCE_DIR" && "${MVN:-mvn}" -B \
@@ -110,14 +116,7 @@ if $BUILD; then
 fi
 
 # Vérifier les fichiers avant de modifier la destination.
-FILES=(.env)
 LOGGING_ARGS=()
-if [[ -f "$SOURCE_DIR/logback.xml" ]]; then
-    FILES+=(logback.xml)
-fi
-for file in "${FILES[@]}"; do
-    [[ -f "$SOURCE_DIR/$file" ]] || { echo "Fichier absent : $SOURCE_DIR/$file" >&2; exit 1; }
-done
 for module in "${MODULES[@]}"; do
     [[ -f "$SOURCE_DIR/$module/target/$module.jar" ]] || {
         echo "JAR absent : $SOURCE_DIR/$module/target/$module.jar — utiliser --build." >&2
@@ -139,10 +138,10 @@ for module in "${MODULES[@]}"; do
         fi
     fi
 done
-for file in "${FILES[@]}"; do
-    cp -- "$SOURCE_DIR/$file" "$APP_DIR/$file"
-    chmod 600 "$APP_DIR/$file"
-done
+if [[ -f "$SOURCE_DIR/logback.xml" ]]; then
+    cp -- "$SOURCE_DIR/logback.xml" "$APP_DIR/logback.xml"
+    chmod 600 "$APP_DIR/logback.xml"
+fi
 for module in "${MODULES[@]}"; do
     cp -- "$SOURCE_DIR/$module/target/$module.jar" "$APP_DIR/$module.jar"
 done
