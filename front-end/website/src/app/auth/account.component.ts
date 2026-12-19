@@ -43,10 +43,12 @@ export class AccountComponent {
 
   user = { email: '', password: '', confirmPassword: '', terms: false };
   submitted = false;
+  requestSent = false;
+  needsNewLink = this.mode === 'reset' && !this.validLink;
   error = this.validLink ? '' : 'Lien incomplet ou invalide. Vérifiez le lien reçu par courriel.';
 
   get canSubmit(): boolean {
-    return this.validLink && (this.mode === 'request' ||
+    return this.validLink && !this.needsNewLink && !this.requestSent && (this.mode === 'request' ||
       (this.user.password === this.user.confirmPassword && (this.mode !== 'activate' || this.user.terms)));
   }
 
@@ -55,10 +57,20 @@ export class AccountComponent {
     this.submitted = true;
     this.error = '';
     this.send().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true }),
-      error: () => {
+      next: () => {
+        if (this.mode === 'request') {
+          this.submitted = false;
+          this.requestSent = true;
+          return;
+        }
+        this.router.navigateByUrl('/auth/login', { replaceUrl: true });
+      },
+      error: error => {
         this.submitted = false;
-        this.error = 'La demande a échoué. Vérifiez vos informations et réessayez.';
+        this.needsNewLink = this.mode === 'reset' && error?.status === 403;
+        this.error = this.needsNewLink
+          ? 'Ce lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.'
+          : 'La demande a échoué. Vérifiez vos informations et réessayez.';
       },
     });
   }
