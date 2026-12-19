@@ -46,6 +46,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     } else if (parent.data.oauthCallback) {
       this.location.replaceState('/auth/' + parent.routeConfig.path);
       this.login(parent.queryParamMap);
+    } else {
+      this.login();
     }
   }
 

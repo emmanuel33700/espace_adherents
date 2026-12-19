@@ -1,6 +1,7 @@
 <nb-layout>
   <nb-layout-column>
-    <nb-card>
+    <p *ngIf="submitted" role="status">Redirection en cours…</p>
+    <nb-card *ngIf="!submitted">
       <nb-card-body>
         <nb-auth-block aria-labelledby="title">
           <h1 id="title" class="title">JALLE ASTRONOMIE</h1>
@@ -10,7 +11,7 @@
           </nb-alert>
 
           <button nbButton fullWidth status="success" type="button"
-                  [disabled]="submitted" [class.btn-pulse]="submitted" (click)="login()">
+                  (click)="login()">
             Se connecter
           </button>
 
