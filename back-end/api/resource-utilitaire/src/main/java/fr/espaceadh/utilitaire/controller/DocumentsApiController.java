@@ -4,7 +4,7 @@ import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.service.AdherentService;
 import fr.espaceadh.utilitaire.model.ArborescenceDocuments;
 import fr.espaceadh.utilitaire.model.Document;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import fr.espaceadh.utilitaire.dto.DocumentDto;
 import fr.espaceadh.utilitaire.model.ArborescenceDocumentsInit;
 import fr.espaceadh.utilitaire.model.ListeDocuments;
@@ -330,7 +330,7 @@ public class DocumentsApiController implements DocumentsApi {
         if (accept != null && accept.contains("application/json")) {
             try {
                 return new ResponseEntity<Document>(objectMapper.readValue("{\n  \"libelleLong\" : \"document sur les étoiles\",\n  \"dateCreation\" : \"2020-01-18T21:00:00\",\n  \"id\" : 1225668,\n  \"idAuthority\" : 1,\n  \"nomFichier\" : \"055555884.pdf\",\n  \"idDossierRattachement\" : 1225668,\n  \"libelleCourt\" : \"Etoiles\"\n}", Document.class), HttpStatus.NOT_IMPLEMENTED);
-            } catch (IOException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 LOGGER.error("Couldn't serialize response for content type application/json", e);
                 return new ResponseEntity<Document>(HttpStatus.INTERNAL_SERVER_ERROR);
             }

@@ -2,7 +2,7 @@ package fr.espaceadh.utilitaire.controller;
 
 import fr.espaceadh.utilitaire.model.Evenement;
 import fr.espaceadh.utilitaire.model.ListeEvenements;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import fr.espaceadh.utilitaire.dto.EvenementDto;
 import fr.espaceadh.utilitaire.dto.EvenementParticipationAdherentDto;
 import fr.espaceadh.utilitaire.dto.EvenementSyntheseDto;
@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.IOException;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -100,7 +99,7 @@ public class AgendaApiController implements AgendaApi {
         if (accept != null && accept.contains("application/json")) {
             try {
                 return new ResponseEntity<Evenement>(objectMapper.readValue("{\n  \"datedebut\" : \"2020-01-18T21:00:00\",\n  \"description\" : \"Conférence sur le soleil\",\n  \"datefin\" : \"2020-01-18T21:00:00\",\n  \"id\" : 1,\n  \"detail\" : \"Conférence sur le soleil présenté par Monsieur Dupont\",\n  \"type\" : 1\n}", Evenement.class), HttpStatus.NOT_IMPLEMENTED);
-            } catch (IOException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 LOGGER.error("Couldn't serialize response for content type application/json", e);
                 return new ResponseEntity<Evenement>(HttpStatus.INTERNAL_SERVER_ERROR);
             }

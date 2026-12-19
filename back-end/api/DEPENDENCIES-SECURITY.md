@@ -1,3 +1,17 @@
+# Spring Boot 4 — 19 décembre 2026
+
+Le projet utilise Java 21 et Spring Boot 4.2.1. Le BOM gère Spring Security 7.2.1,
+Jackson 3.1.9, Tomcat 11.0.30, PostgreSQL 42.7.15, Commons Lang 3.21.0
+et Log4j API 2.26.1. Le parent fixe Nimbus JOSE JWT à 10.11.1.
+Springdoc 3.3.0 et lib-mail utilisent les annotations Swagger 3.0.0.
+
+Lancer `mvn clean verify` pour les tests par défaut et la construction des JAR.
+Les profils `integration` et `live` nécessitent une validation distincte.
+Les mises à jour et le contrôle des versions embarquées ne constituent pas
+un audit exhaustif des avis de sécurité.
+
+---
+
 # Mise à jour des dépendances — 27 octobre 2026
 
 Les correctifs sont centralisés dans le `pom.xml` parent et s'appliquent à tous

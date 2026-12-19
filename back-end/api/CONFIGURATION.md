@@ -187,14 +187,7 @@ bash ./start-resources-dev.sh stop && bash ./start-resources-dev.sh
 
 ### Tests locaux avec un magasin temporaire
 
-Depuis `back-end/api`, avec Java 21, générer une seule fois cette clé de test.
-Le répertoire target est supprimé par Maven clean.
-
-```bash
-mkdir -p authorization-server/target
-keytool -genkeypair -keyalg RSA -alias mytest -storepass mypass -keypass mypass -dname CN=test -keystore authorization-server/target/oauth-test.jks -storetype JKS
-mvn -pl authorization-server -am test -Dtest.keystore=target/oauth-test.jks
-```
+Avec un JDK 21, lancer `mvn clean test` depuis `back-end/api`. Le test OAuth2 génère un magasin JKS temporaire avec keytool. Pour utiliser un magasin de test existant, ajouter `-Dtest.keystore=/chemin/absolu/test.jks`.
 
 ### Recette navigateur
 

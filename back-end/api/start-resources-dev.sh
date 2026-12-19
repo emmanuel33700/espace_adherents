@@ -7,11 +7,12 @@ SOURCE_DIR="${SOURCE_DIR:-/home/webuser/workspace/espace_adherents/back-end/api}
 APP_DIR="${APP_DIR:-/home/webuser/application}"
 MODULES=(authorization-server resource-adherents resource-authorization resource-utilitaire)
 BUILD=false
+BRANCH=""
 ACTION=start
 
 usage() {
     cat <<'HELP'
-Usage : ./start-resources-dev.sh [--build] | stop
+Usage : ./start-resources-dev.sh [--build [--branch NOM]] | stop
 
 Copie les JAR déjà générés depuis les sources,
 puis lance les quatre services en arrière-plan avec le profil dev.
@@ -23,6 +24,7 @@ Le fichier APP_DIR/logback.xml remplace la configuration embarquée.
 Un logback.xml à la racine des sources est copié dans APP_DIR.
 Les PID sont enregistrés dans APP_DIR/pids/<service>.pid.
   --build      Faire un git pull --ff-only, puis compiler avec Maven (tests non exécutés).
+  --branch NOM Sélectionner la branche à compiler avec --build (branche courante par défaut).
   stop, --stop Arrêter les services (attente maximale : 30 secondes).
   -h, --help   Afficher cette aide.
 
@@ -34,14 +36,30 @@ PostgreSQL doit être démarré séparément.
 HELP
 }
 
-for arg in "$@"; do
+while (( $# )); do
+    arg="$1"
+    shift
     case "$arg" in
         --build) BUILD=true ;;
+        --branch)
+            if [[ -n "$BRANCH" || -z "${1:-}" || "$1" == -* ]] ||
+               ! git check-ref-format "refs/heads/$1" >/dev/null; then
+                echo 'Indiquer un seul nom de branche valide après --branch.' >&2
+                exit 2
+            fi
+            BRANCH="$1"
+            shift
+            ;;
         stop|--stop) ACTION=stop ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Argument inconnu : $arg" >&2; usage >&2; exit 2 ;;
     esac
 done
+
+if [[ -n "$BRANCH" ]] && ! $BUILD; then
+    echo "L’option --branch nécessite --build." >&2
+    exit 2
+fi
 
 [[ "$APP_DIR" = /* ]] || APP_DIR="$PWD/$APP_DIR"
 if [[ "$ACTION" = stop ]]; then
@@ -109,7 +127,23 @@ if [[ ! -f "$APP_DIR/.env" || ! -r "$APP_DIR/.env" ]]; then
 fi
 
 if $BUILD; then
+    if [[ -n "$BRANCH" ]]; then
+        if ! git -C "$SOURCE_DIR" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+            git -C "$SOURCE_DIR" fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+        fi
+        git -C "$SOURCE_DIR" switch "$BRANCH"
+    fi
+    current_branch="$(git -C "$SOURCE_DIR" symbolic-ref --quiet --short HEAD)" || {
+        echo 'Aucune branche active. Utiliser --build --branch NOM.' >&2
+        exit 1
+    }
     git -C "$SOURCE_DIR" pull --ff-only
+    echo '========================================'
+    echo 'Préparation du déploiement'
+    echo '========================================'
+    printf 'Branche Git : %s\n' "$current_branch"
+    git -C "$SOURCE_DIR" log -1 --format='Commit      : %h%nMessage     : %s'
+    echo '========================================'
     (cd "$SOURCE_DIR" && "${MVN:-mvn}" -B \
         -pl authorization-server,resource-adherents,resource-authorization,resource-utilitaire \
         -am -DskipTests clean package)

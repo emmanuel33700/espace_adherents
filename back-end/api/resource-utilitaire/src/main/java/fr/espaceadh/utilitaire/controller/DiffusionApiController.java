@@ -8,7 +8,6 @@ import fr.espaceadh.lib.mail.dto.InputStreamCustom;
 import fr.espaceadh.utilitaire.dto.AdherentMailingListeDto;
 import fr.espaceadh.utilitaire.dto.EMailDto;
 import fr.espaceadh.utilitaire.model.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.espaceadh.utilitaire.dto.GroupeDiffusionDto;
 import fr.espaceadh.utilitaire.service.ListeDiffusionService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -43,7 +42,6 @@ public class DiffusionApiController implements DiffusionApi {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DiffusionApiController.class);
 
-    private final ObjectMapper objectMapper;
 
     private final HttpServletRequest request;
 
@@ -60,8 +58,7 @@ public class DiffusionApiController implements DiffusionApi {
     private AdherentListeDiffusionService adherentListeDiffusionService;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public DiffusionApiController(ObjectMapper objectMapper, HttpServletRequest request) {
-        this.objectMapper = objectMapper;
+    public DiffusionApiController(HttpServletRequest request) {
         this.request = request;
     }
 

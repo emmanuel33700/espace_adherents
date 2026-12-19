@@ -6,14 +6,14 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
@@ -34,10 +34,33 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "oauth2.desktop.accesstoken.validity=3600", "oauth2.desktop.refreshtoken.validity=36000",
         "oauth2.ress-adh.clientid=resource", "oauth2.ress-adh.clientsecret=resource-secret",
         "oauth2.ress-adh.accesstoken.validity=3600", "oauth2.ress-adh.refreshtoken.validity=36000",
-        "jks.keystore=${test.keystore:src/main/resources/mytest.jks}", "jks.alias=mytest", "jks.keypass=mypass"
+        "jks.alias=mytest", "jks.keypass=mypass"
 })
 @AutoConfigureMockMvc
 class AuthorizationMigrationTest {
+    @org.springframework.test.context.DynamicPropertySource
+    static void configureKeyStore(org.springframework.test.context.DynamicPropertyRegistry properties)
+            throws Exception {
+        String configured = System.getProperty("test.keystore");
+        if (configured != null) {
+            properties.add("jks.keystore", () -> configured);
+            return;
+        }
+        var directory = java.nio.file.Files.createTempDirectory("oauth-test-");
+        var store = directory.resolve("test.jks");
+        directory.toFile().deleteOnExit();
+        store.toFile().deleteOnExit();
+        var keytool = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "keytool");
+        int status = new ProcessBuilder(keytool.toString(), "-genkeypair", "-keyalg", "RSA",
+                "-alias", "mytest", "-storepass", "mypass", "-keypass", "mypass",
+                "-dname", "CN=test", "-keystore", store.toString(), "-storetype", "JKS")
+                .inheritIO().start().waitFor();
+        if (status != 0) {
+            throw new IllegalStateException("Échec de keytool, code " + status);
+        }
+        properties.add("jks.keystore", store::toString);
+    }
+
     @Autowired MockMvc mvc;
     @Autowired JwtDecoder decoder;
     @Autowired ObjectMapper json;
@@ -178,7 +201,7 @@ class AuthorizationMigrationTest {
                         .queryParam("state", "login-state").queryParam("scope", "ress-adherent-read")
                         .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
                         .queryParam("code_challenge_method", "S256"))
-                .andExpect(redirectedUrl("http://localhost/authorization-server/login"))
+                .andExpect(redirectedUrl("/authorization-server/login"))
                 .andReturn().getRequest();
         var session = (org.springframework.mock.web.MockHttpSession) request.getSession(false);
         mvc.perform(post("/authorization-server/login").contextPath("/authorization-server")

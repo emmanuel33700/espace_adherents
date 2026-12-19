@@ -29,7 +29,7 @@ public class CustomMethodSecurityExpressionHandler extends DefaultMethodSecurity
 
     @Override
     public org.springframework.expression.EvaluationContext createEvaluationContext(
-            java.util.function.Supplier<Authentication> authentication, MethodInvocation invocation) {
+            java.util.function.Supplier<? extends Authentication> authentication, MethodInvocation invocation) {
         var context = (org.springframework.expression.spel.support.StandardEvaluationContext)
                 super.createEvaluationContext(authentication, invocation);
         context.setRootObject(createSecurityExpressionRoot(authentication.get(), invocation));

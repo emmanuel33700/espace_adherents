@@ -21,7 +21,6 @@ import fr.espaceadh.authorization.model.Login;
 import fr.espaceadh.authorization.model.ReinitAuthentification;
 import fr.espaceadh.authorization.model.Roles;
 import fr.espaceadh.authorization.model.Validation;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.espaceadh.authorization.dto.AuthoritiesDto;
 import fr.espaceadh.authorization.dto.RolesEnum;
 import fr.espaceadh.authorization.dto.UserDto;
@@ -58,15 +57,13 @@ public class AuthentificationApiController implements AuthentificationApi {
     @Autowired
     protected AuthentificationService authentificationService;
 
-    private final ObjectMapper objectMapper;
 
     private final HttpServletRequest request;
 
     
 
     @org.springframework.beans.factory.annotation.Autowired
-    public AuthentificationApiController(ObjectMapper objectMapper, HttpServletRequest request) {
-        this.objectMapper = objectMapper;
+    public AuthentificationApiController(HttpServletRequest request) {
         this.request = request;
     }
 

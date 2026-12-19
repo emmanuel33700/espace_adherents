@@ -1,6 +1,6 @@
 package fr.espaceadh.utilitaire.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import fr.espaceadh.utilitaire.dto.DocumentDto;
 import fr.espaceadh.utilitaire.service.DocumentService;
 import org.junit.jupiter.api.AfterEach;

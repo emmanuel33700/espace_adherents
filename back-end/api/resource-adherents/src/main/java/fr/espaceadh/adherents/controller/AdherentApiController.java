@@ -1,7 +1,6 @@
 package fr.espaceadh.adherents.controller;
 
 import fr.espaceadh.adherents.model.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.dto.AdherentEvenementDto;
 import fr.espaceadh.adherents.dto.AdhesionDto;
@@ -59,7 +58,6 @@ public class AdherentApiController implements AdherentApi {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdherentApiController.class);
 
-    private final ObjectMapper objectMapper;
 
     private final HttpServletRequest request;
     
@@ -79,8 +77,7 @@ public class AdherentApiController implements AdherentApi {
     private Environment env;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public AdherentApiController(ObjectMapper objectMapper, HttpServletRequest request) {
-        this.objectMapper = objectMapper;
+    public AdherentApiController(HttpServletRequest request) {
         this.request = request;
     }
 
@@ -297,7 +294,7 @@ public class AdherentApiController implements AdherentApi {
         if (accept != null && accept.contains("application/json")) {
             AdherentDto dto = this.adherentService.recupererAdherent(mailadherent);
             if (dto == null){
-                return new ResponseEntity<>(null,HttpStatus.OK);
+                return ResponseEntity.ok().build();
             } 
             else {
                 Adherent adh = this.translateDto(dto);

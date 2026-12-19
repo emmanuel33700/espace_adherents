@@ -29,8 +29,8 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
@@ -57,7 +57,7 @@ public class OAuth2AuthorizationServerConfigJwt {
     @Order(1)
     SecurityFilterChain authorizationSecurity(HttpSecurity http, AuthenticationManager manager,
             OAuth2AuthorizationService authorizations, OAuth2TokenGenerator<?> tokens) throws Exception {
-        var server = OAuth2AuthorizationServerConfigurer.authorizationServer();
+        var server = new OAuth2AuthorizationServerConfigurer();
         var responseHandler = new OAuth2AccessTokenResponseAuthenticationSuccessHandler();
         responseHandler.setAccessTokenResponseCustomizer(new LegacyTokenResponseCustomizer(authorizations));
         return http.securityMatcher(server.getEndpointsMatcher())

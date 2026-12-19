@@ -2,7 +2,6 @@ package fr.espaceadh.utilitaire.controller;
 
 import fr.espaceadh.utilitaire.model.ListeSaison;
 import fr.espaceadh.utilitaire.model.Saison;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.espaceadh.utilitaire.dto.SaisonDto;
 import fr.espaceadh.utilitaire.service.SaisonService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -26,7 +25,6 @@ public class SaisonApiController implements SaisonApi {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SaisonApiController.class);
 
-    private final ObjectMapper objectMapper;
 
     private final HttpServletRequest request;
     
@@ -34,8 +32,7 @@ public class SaisonApiController implements SaisonApi {
     protected SaisonService saisonService;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public SaisonApiController(ObjectMapper objectMapper, HttpServletRequest request) {
-        this.objectMapper = objectMapper;
+    public SaisonApiController(HttpServletRequest request) {
         this.request = request;
     }
 

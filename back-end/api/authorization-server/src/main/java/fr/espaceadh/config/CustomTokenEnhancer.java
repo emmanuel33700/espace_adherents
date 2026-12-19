@@ -23,6 +23,7 @@ public class CustomTokenEnhancer implements OAuth2TokenCustomizer<JwtEncodingCon
             context.getClaims().claim("user_name", username)
                     .claim("idAdherent", authorizationDao.getAuthorisation(username).getIdAdherent())
                     .claim("authorities", context.getPrincipal().getAuthorities().stream()
+                            .filter(authority -> !(authority instanceof org.springframework.security.core.authority.FactorGrantedAuthority))
                             .map(GrantedAuthority::getAuthority).collect(java.util.stream.Collectors.joining(" ")));
         }
     }
