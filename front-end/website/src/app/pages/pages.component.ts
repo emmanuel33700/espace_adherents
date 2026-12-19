@@ -1,11 +1,11 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import { Component,OnInit } from '@angular/core';
 
 import { MENU_ITEMS_ADMIN } from './pages-menu';
 import { MENU_ITEMS_ADH } from './pages-menu';
 import { MENU_ITEMS_EVENEMENTS } from './pages-menu';
 import { MENU_ITEMS_CONSEIL } from './pages-menu';
 
-import {NbAuthService, NbAuthToken} from '@nebular/auth';
+import { NbAuthService } from '@nebular/auth';
 
 @Component({
     selector: 'ngx-pages',

@@ -1,5 +1,4 @@
 import {Component, HostBinding, OnInit} from '@angular/core';
-import {MailingListe as MailingListeAdherent} from '../../../../../api/generated/adherents/models/mailing-liste';
 import {ListeDeDiffusionService as ListeDeDiffusionServiceAdherent} from '../../../../../api/generated/adherents/services/liste-de-diffusion.service';
 import {DateService, LoggerService} from '../../../../@core/utils';
 import {NbToastrService} from '@nebular/theme';

@@ -92,8 +92,4 @@ export class DateService {
     return (!str || 0 === str.length);
   }
 
-  private  isBlank(str) {
-    return (!str || /^\s*$/.test(str));
   }
-
-}

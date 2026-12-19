@@ -8,7 +8,7 @@ import {map, takeUntil} from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import {AdherentService} from '../../../../api/generated/adherents/services/adherent.service';
 import {Adherent} from '../../../../api/generated/adherents/models/adherent';
-import {NbAuthService, NbAuthToken} from '@nebular/auth';
+import { NbAuthService } from '@nebular/auth';
 import {TokenService} from '../../../@core/utils/token.service';
 import {environment} from '../../../../environments/environment';
 

@@ -1,6 +1,6 @@
 import {Component, HostBinding, Input} from '@angular/core';
 import {NbDialogRef, NbToastrService} from '@nebular/theme';
-import {FormGroup, NgForm} from '@angular/forms';
+import { NgForm } from '@angular/forms';
 import {LoggerService} from '../../../../@core/utils';
 import {DocumentationService} from '../../../../../api/generated/utilitaire/services/documentation.service';
 import {Document} from '../../../../../api/generated/utilitaire/models/document';

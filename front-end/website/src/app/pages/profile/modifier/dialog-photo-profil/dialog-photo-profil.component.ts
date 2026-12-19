@@ -1,8 +1,6 @@
 import {Component, HostBinding, Input} from '@angular/core';
 import {NbDialogRef, NbToastrService} from '@nebular/theme';
-import {NgForm} from '@angular/forms';
 import {LoggerService} from '../../../../@core/utils';
-import {Document} from '../../../../../api/generated/utilitaire/models/document';
 import {ImageCroppedEvent, LoadedImage, base64ToFile} from 'ngx-image-cropper';
 import {AdherentService} from '../../../../../api/generated/adherents/services/adherent.service';
 import {Adherent} from '../../../../../api/generated/adherents/models/adherent';

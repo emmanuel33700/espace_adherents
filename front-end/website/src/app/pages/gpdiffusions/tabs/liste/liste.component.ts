@@ -5,9 +5,7 @@ import {DateService, LoggerService} from '../../../../@core/utils';
 import {NbToastrService} from '@nebular/theme';
 import {Router} from '@angular/router';
 import {Adherent} from '../../../../../api/generated/adherents/models/adherent';
-import {NgForm} from '@angular/forms';
 import {ListeDeDiffusionService as  ListeDeDiffusionServiceUtilitaire} from '../../../../../api/generated/utilitaire/services/liste-de-diffusion.service';
-import {ListeDiffusion as MailingListeUtilitaire} from '../../../../../api/generated/utilitaire/models/liste-diffusion';
 
 @Component({
     selector: 'ngx-form-layouts',
