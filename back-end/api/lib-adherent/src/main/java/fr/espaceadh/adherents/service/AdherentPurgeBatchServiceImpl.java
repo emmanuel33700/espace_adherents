@@ -19,6 +19,7 @@ package fr.espaceadh.adherents.service;
 import fr.espaceadh.adherents.dao.AdherentPurgeBatchDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -33,21 +34,29 @@ public class AdherentPurgeBatchServiceImpl implements AdherentPurgeBatchService 
     }
 
     @Override
-    public boolean identifierAdherentSuppRGPD() {
-        return dao.identifierAdherentSuppRGPD();
+    @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
+    public boolean purgeRGPD() {
+        dao.identifierAdherentsSuppRGPD();
+        return this.lancerPurgeBatch(true);
     }
 
     @Override
-    public boolean purgeRGPD() {
-        identifierAdherentSuppRGPD();
-        dao.identifierAdherentsSuppRGPD();
+    @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
+    public boolean purgeAdherent(int idAdh) {
+        return dao.identifierAdherentSupp(idAdh) && lancerPurgeBatch(false);
+    }
+
+
+    private boolean lancerPurgeBatch(boolean purgerEvenementsExpires) {
         dao.deleteParticipationsGroupesDiffusion();
         dao.deleteParticipationsEvenementsAdherents();
         dao.reaffecterDocuments();
         dao.deleteRelationsAdherentsRepresentes();
         dao.deleteRelationsAdherentsRepresentants();
-        dao.deleteParticipationsEvenementsExpires();
-        dao.deleteEvenementsExpires();
+        if (purgerEvenementsExpires) {
+            dao.deleteParticipationsEvenementsExpires();
+            dao.deleteEvenementsExpires();
+        }
         dao.deleteAdhesions();
         dao.deleteAdherents();
         return true;

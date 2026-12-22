@@ -50,6 +50,25 @@ tags:
       description: Pour plus de détail
       url: 'http://plusdedétail.ht'      
 paths:
+  /rgpd/adherents:
+    delete:
+      tags:
+        - adherent
+      summary: Purge RGPD des adhérents
+      description: Réservé au groupe ADMIN. Supprime les adhérents éligibles et les événements expirés.
+      operationId: purgeRGPD
+      security:
+        - oAuth:
+            - ress-adherent-del
+      responses:
+        '200':
+          description: Purge effectuée
+        '401':
+          description: Utilisateur non authentifié
+        '403':
+          description: Droits insuffisants
+        '500':
+          description: Échec de la purge
   /adherent:
     post:
       tags:

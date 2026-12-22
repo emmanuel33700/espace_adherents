@@ -10,6 +10,7 @@ import fr.espaceadh.adherents.dto.LienAdherentsDto;
 import fr.espaceadh.adherents.dto.TypeAdhesionEnum;
 import fr.espaceadh.adherents.service.AdherentEvenementsService;
 import fr.espaceadh.adherents.service.AdherentListeDiffusionService;
+import fr.espaceadh.adherents.service.AdherentPurgeBatchService;
 import fr.espaceadh.adherents.service.AdherentService;
 import fr.espaceadh.lib.mail.GestionMail;
 import fr.espaceadh.lib.mail.dto.ListeMessagesResulteDto;
@@ -63,6 +64,9 @@ public class AdherentApiController implements AdherentApi {
     
     @Autowired
     protected AdherentService adherentService;
+
+    @Autowired
+    private AdherentPurgeBatchService adherentPurgeBatchService;
     
     @Autowired
     protected AdherentEvenementsService adherentEvenementsService;
@@ -261,9 +265,19 @@ public class AdherentApiController implements AdherentApi {
      * @param idadh
      * @return 
      */
-    public ResponseEntity<Void> deleteUser(@Parameter(description = "id de la personne à modifier",required=true) @PathVariable("idadh") Long idadh) {
-        String accept = request.getHeader("Accept");
-        return new ResponseEntity<Void>(HttpStatus.NOT_IMPLEMENTED);
+    @Override
+    public ResponseEntity<Void> deleteUser(@PathVariable("idadh") Long idadh) {
+        if (idadh < Integer.MIN_VALUE || idadh > Integer.MAX_VALUE) {
+            return ResponseEntity.notFound().build();
+        }
+        boolean supprime = adherentPurgeBatchService.purgeAdherent(idadh.intValue());
+        return new ResponseEntity<>(supprime ? HttpStatus.OK : HttpStatus.NOT_FOUND);
+    }
+
+    @Override
+    public ResponseEntity<Void> purgeRGPD() {
+        boolean ok = adherentPurgeBatchService.purgeRGPD();
+        return new ResponseEntity<>(ok ? HttpStatus.OK : HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     /**

@@ -360,6 +360,20 @@ public interface AdherentApi {
     @PreAuthorize("hasAuthority('SCOPE_ress-adherent-del') and isDansGroupe('ADMIN')")
     ResponseEntity<Void> deleteUser(@Parameter(in = ParameterIn.PATH, description = "id de l'adherent", required=true, schema=@Schema()) @PathVariable("idadh") Long idadh);
 
+    @Operation(summary = "Purge RGPD des adhérents", tags = { "adherent" },
+        description = "Réservé au groupe ADMIN. Supprime les adhérents éligibles et les événements expirés.",
+        security = @SecurityRequirement(name = "oAuth", scopes = { "ress-adherent-del" }))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Purge effectuée"),
+        @ApiResponse(responseCode = "401", description = "Utilisateur non authentifié"),
+        @ApiResponse(responseCode = "403", description = "Droits insuffisants"),
+        @ApiResponse(responseCode = "500", description = "Échec de la purge")
+    })
+    @RequestMapping(value = "/rgpd/adherents", method = RequestMethod.DELETE)
+    @PreAuthorize("hasAuthority('SCOPE_ress-adherent-del') and isDansGroupe('ADMIN')")
+    ResponseEntity<Void> purgeRGPD();
+
+
 
     @Operation(summary = "rechercher adherent", description = "", security = {
         @SecurityRequirement(name = "oAuth", scopes = {

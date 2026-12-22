@@ -18,7 +18,7 @@ package fr.espaceadh.adherents.service;
 
 public interface AdherentPurgeBatchService {
 
-    boolean identifierAdherentSuppRGPD();
-
     boolean purgeRGPD();
+
+    boolean purgeAdherent(int idAdh);
 }
