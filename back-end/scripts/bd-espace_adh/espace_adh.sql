@@ -453,6 +453,23 @@ COMMENT ON COLUMN public.t_information.fk_id_type_authority IS E'permet de restr
 -- ALTER TABLE public.t_information OWNER TO postgres;
 -- ddl-end --
 
+
+--
+-- Name: adh_a_supp; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.adh_a_supp (
+    id_adherents numeric(9,0),
+    nom character varying(60),
+    premon character varying(60),
+    code_postal character varying(6),
+    ville character varying(50),
+    date_enregistrement date,
+    civilite character varying(3),
+    libelle_annee character varying
+);
+
+
 -- object: public.seq_information | type: SEQUENCE --
 -- DROP SEQUENCE IF EXISTS public.seq_information CASCADE;
 CREATE SEQUENCE public.seq_information
