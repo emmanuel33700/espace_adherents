@@ -1,5 +1,5 @@
 <nb-card>
-  <nb-card-body>
+  <nb-card-body [nbSpinner]="loading">
 
     <label class="search-label" for="search">Rechercher :</label>
     <input nbInput [nbFilterInput]="dataSource" id="search" class="search-input">

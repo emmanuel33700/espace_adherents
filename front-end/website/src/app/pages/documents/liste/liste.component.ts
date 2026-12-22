@@ -6,6 +6,7 @@ import {
   NbTreeGridDataSource,
   NbTreeGridDataSourceBuilder,
 } from '@nebular/theme';
+import { finalize } from 'rxjs/operators';
 import {LoggerService} from '../../../@core/utils';
 import {DialogAjoutDocsComponent} from './dialog-ajout-docs/dialog-ajout-docs.component';
 import {DialogAjoutRepertoireComponent} from './dialog-ajout-repertoire/dialog-ajout-repertoire.component';
@@ -38,6 +39,7 @@ interface FSEntry {
 })
 export class ListeComponent implements OnInit {
 
+  loading = false;
   customColumn = 'nom';
   actionColumn = 'action';
   defaultColumns = ['auteur', 'description', 'items'];
@@ -104,7 +106,9 @@ export class ListeComponent implements OnInit {
 
     // Récupérer arborescence
     let arborescenceDocuments: ArborescenceDocuments[] = [];
+    this.loading = true;
     this.documentationService.getArboresence({})
+      .pipe(finalize(() => this.loading = false))
       .subscribe(
         (data) => {
           arborescenceDocuments = data;

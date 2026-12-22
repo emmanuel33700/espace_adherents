@@ -1,6 +1,8 @@
 import {Component, HostBinding, OnInit} from '@angular/core';
 import {LoggerService} from '../../../@core/utils';
 import {NbToastrService} from '@nebular/theme';
+import {finalize} from 'rxjs/operators';
+import {AdherentService} from '../../../../api/generated/adherents/services/adherent.service';
 import {SaisonService} from '../../../../api/generated/utilitaire/services/saison.service';
 import {Saison} from '../../../../api/generated/utilitaire/models/saison';
 import {FormGroup, NgForm} from '@angular/forms';
@@ -15,6 +17,7 @@ export class ListeComponent implements OnInit {
 
   form: FormGroup ;
   submitted = false;
+  purging = false;
 
   // Toaster
   private index: number = 0;
@@ -32,6 +35,7 @@ export class ListeComponent implements OnInit {
   constructor(    private loggerService: LoggerService,
                   private toastrService: NbToastrService,
                   private saisonService: SaisonService,
+                  private adherentService: AdherentService,
 
   ) {
   }
@@ -69,6 +73,23 @@ export class ListeComponent implements OnInit {
         this.loading = false;
       });
 
+  }
+
+  purgeRGPD(): void {
+    if (this.purging || !window.confirm('Supprimer définitivement les adhérents éligibles et les événements expirés ?')) {
+      return;
+    }
+
+    this.purging = true;
+    this.adherentService.purgeRgpd()
+      .pipe(finalize(() => this.purging = false))
+      .subscribe({
+        next: () => this.toastrService.success('Purge RGPD terminée', 'Opération réussie'),
+        error: (error) => {
+          this.loggerService.error(error);
+          this.toastrService.danger('La purge RGPD a échoué', 'Erreur');
+        },
+      });
   }
 
   /**

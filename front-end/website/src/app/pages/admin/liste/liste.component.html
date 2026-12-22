@@ -39,8 +39,11 @@
 
         <button nbButton
           fullWidth
-          status="desable"
-          [class.btn-pulse]="submitted">
+          type="button"
+          status="danger"
+          (click)="purgeRGPD()"
+          [disabled]="purging"
+          [class.btn-pulse]="purging">
           Purger
         </button>
 

@@ -21,6 +21,8 @@ import { getAdherent } from '../fn/adherent/get-adherent';
 import { GetAdherent$Params } from '../fn/adherent/get-adherent';
 import { getAdherentByMail } from '../fn/adherent/get-adherent-by-mail';
 import { GetAdherentByMail$Params } from '../fn/adherent/get-adherent-by-mail';
+import { purgeRgpd } from '../fn/adherent/purge-rgpd';
+import { PurgeRgpd$Params } from '../fn/adherent/purge-rgpd';
 import { updateUser } from '../fn/adherent/update-user';
 import { UpdateUser$Params } from '../fn/adherent/update-user';
 import { updateUserPhoto } from '../fn/adherent/update-user-photo';
@@ -34,6 +36,41 @@ import { UpdateUserPhoto$Params } from '../fn/adherent/update-user-photo';
 export class AdherentService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `purgeRgpd()` */
+  static readonly PurgeRgpdPath = '/rgpd/adherents';
+
+  /**
+   * Purge RGPD des adhérents.
+   *
+   * Réservé au groupe ADMIN. Supprime les adhérents éligibles et les événements expirés.
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `purgeRgpd()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  purgeRgpd$Response(params?: PurgeRgpd$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = purgeRgpd(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Purge RGPD des adhérents.
+   *
+   * Réservé au groupe ADMIN. Supprime les adhérents éligibles et les événements expirés.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `purgeRgpd$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  purgeRgpd(params?: PurgeRgpd$Params, context?: HttpContext): Observable<void> {
+    const resp = this.purgeRgpd$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
   }
 
   /** Path part for operation `getAdherentByMail()` */
