@@ -670,6 +670,7 @@ public class AdherentApiController implements AdherentApi {
             return ResponseEntity.ok().build();
         } catch (IOException e) {
             LOGGER.error("Échec du stockage photo pour adhérent {}", idadh);
+            LOGGER.error(e.getMessage());
             return ResponseEntity.internalServerError().build();
         }
     }
