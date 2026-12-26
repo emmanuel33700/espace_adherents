@@ -18,6 +18,8 @@ export class ListeComponent implements OnInit {
   form: FormGroup ;
   submitted = false;
   purging = false;
+  readonly textePurge = 'PURGER RGPD';
+  confirmationPurge: string | null = null;
 
   // Toaster
   private index: number = 0;
@@ -76,10 +78,11 @@ export class ListeComponent implements OnInit {
   }
 
   purgeRGPD(): void {
-    if (this.purging || !window.confirm('Supprimer définitivement les adhérents éligibles et les événements expirés ?')) {
+    if (this.purging || this.confirmationPurge !== this.textePurge) {
       return;
     }
 
+    this.confirmationPurge = null;
     this.purging = true;
     this.adherentService.purgeRgpd()
       .pipe(finalize(() => this.purging = false))
