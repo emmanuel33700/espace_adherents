@@ -1,6 +1,4 @@
 import {Router} from '@angular/router';
-import {HttpClient} from '@angular/common/http';
-import {environment} from '../../../../../environments/environment';
 import {Component, HostBinding, OnInit} from '@angular/core';
 import {FormBuilder, NgForm} from '@angular/forms';
 import {RolesService} from '../../../../../api/generated/authorization/services/roles.service';
@@ -64,9 +62,7 @@ export class AdminComponent implements OnInit {
     }
 
     this.suppressionEnCours = true;
-    this.http.delete(environment.resource_adherents + '/adherent/' + this.idAdherent + '/', {
-      responseType: 'text',
-    }).subscribe({
+    this.adherentService.deleteUser({idadh: this.idAdherent}).subscribe({
       next: () => {
         if (Number(localStorage.getItem('id_adh_selected')) === this.idAdherent) {
           localStorage.removeItem('adh_selected');
@@ -86,7 +82,6 @@ export class AdminComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private http: HttpClient,
     private formBuilder: FormBuilder,
     private rolesService: RolesService,
     private toastrService: NbToastrService,
