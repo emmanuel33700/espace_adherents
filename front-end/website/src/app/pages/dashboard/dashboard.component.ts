@@ -98,6 +98,10 @@ export class DashboardComponent implements OnInit {
         type: 'shadow',
       },
     },
+    media: [
+      {query: {maxWidth: 639}, option: {xAxis: {axisLabel: {width: 48, overflow: 'truncate'}}}},
+      {option: {xAxis: {axisLabel: {width: 140, overflow: 'break'}}}},
+    ],
     grid: {
       left: '3%',
       right: '4%',

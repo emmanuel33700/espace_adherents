@@ -4,9 +4,9 @@
       <nb-card-header>Synthèse des participations aux évènements</nb-card-header>
       <nb-card-body>
         <div class="row show-grid">
-          <div class="col-sm-4">Evènement prévu</div>
-          <div class="col-sm-2">Participant</div>
-          <div class="col-sm-2">Participant pas</div>
+          <div class="col-sm-4">Événement prévu</div>
+          <div class="col-sm-2">Participants</div>
+          <div class="col-sm-2">Absents</div>
           <div class="col-sm-2">En attente</div>
           <div class="col-sm-2">Accès détail</div>
         </div>
@@ -22,18 +22,18 @@
                 </span>
               </div>
               <div class="col-sm-2">
-                {{syntheseEvenement.nbAdherentParticipant}}
+                <span class="mobile-label">Participants</span> {{syntheseEvenement.nbAdherentParticipant}}
               </div>
               <div class="col-sm-2">
-                {{syntheseEvenement.nbAdherentParticipantPas}}
+                <span class="mobile-label">Absents</span> {{syntheseEvenement.nbAdherentParticipantPas}}
               </div>
               <div class="col-sm-2">
-                {{syntheseEvenement.nbAdherentEnAttente}}
+                <span class="mobile-label">En attente</span> {{syntheseEvenement.nbAdherentEnAttente}}
               </div>
               <div class="col-sm-2">
-                <span>
-                  <nb-icon icon="arrowhead-right-outline" pack="eva" (click)="accederDetailSynthese(syntheseEvenement.id)"></nb-icon>
-                </span>
+                <button type="button" nbButton outline (click)="accederDetailSynthese(syntheseEvenement.id)">
+                  Détail
+                </button>
               </div>
             </nb-list-item>
           }

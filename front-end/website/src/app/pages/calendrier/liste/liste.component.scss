@@ -1,15 +1,58 @@
-nb-checkbox {
-  margin-bottom: 1rem;
+.calendar-panel {
+  container-type: inline-size;
 }
 
-.form-inline [fullWidth] {
-  flex: 1;
-}
+:host ::ng-deep .calendar-panel .fc {
+  .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 
-.form-inline > * {
-  margin: 0 1.5rem 1.5rem 0;
-}
+  .fc-toolbar-title {
+    font-size: 1.25rem;
+    text-align: center;
+  }
 
-nb-card.inline-form-card nb-card-body {
-  padding-bottom: 0;
+  .fc-list-event-title {
+    overflow-wrap: anywhere;
+  }
+
+  @container (max-width: 900px) {
+    .fc-toolbar {
+      justify-content: center;
+    }
+
+    .fc-toolbar-chunk:nth-child(2) {
+      order: -1;
+      width: 100%;
+    }
+
+    .fc-button {
+      min-height: 44px;
+      padding: 0.25rem 0.4rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  @container (max-width: 575px) {
+    .fc-toolbar-chunk {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .fc-button-group {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    .fc-list-event-time {
+      white-space: normal;
+    }
+
+    .fc-col-header-cell-cushion, .fc-timegrid-slot-label {
+      font-size: 0.75rem;
+      white-space: normal;
+    }
+  }
 }

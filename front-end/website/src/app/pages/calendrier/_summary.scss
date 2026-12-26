@@ -1,0 +1,60 @@
+nb-card {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.mobile-label {
+  display: none;
+}
+
+nb-list-item > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+nb-list-item > div:first-child {
+  display: block;
+}
+
+button[nbButton] {
+  min-height: 44px;
+  white-space: normal;
+}
+
+@container (max-width: 800px) {
+  .show-grid, nb-list-item > div:empty {
+    display: none;
+  }
+
+  nb-list-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding-inline: 0;
+  }
+
+  nb-list-item > div, .form-group > * {
+    flex: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  nb-list-item > div {
+    padding: 0;
+    justify-content: space-between;
+  }
+
+  .mobile-label {
+    display: inline;
+  }
+
+  .form-group {
+    row-gap: 0.5rem;
+  }
+
+  button[nbButton] {
+    width: 100%;
+  }
+}

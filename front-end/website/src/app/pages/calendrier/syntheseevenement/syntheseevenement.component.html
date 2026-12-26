@@ -5,22 +5,23 @@
       <nb-card-body>
 
         <div class="form-group row">
-          <div class="col-sm-8">
-            <nb-icon icon="download-outline" pack="eva" (click)="recupererCSV()"></nb-icon>
-            <span>Exporter la liste</span>
-
+          <div class="col-sm-5">
+            <button type="button" nbButton outline (click)="recupererCSV()">
+              <nb-icon icon="download-outline" pack="eva"></nb-icon>
+              Exporter la liste
+            </button>
           </div>
           <label for="input-typeFiltre" class="label col-sm-2 col-form-label">Filtre</label>
-          <div class="col-sm-2">
+          <div class="col-sm-5">
             <nb-select
               id="input-typeFiltre"
               name="typeFiltre"
               fullWidth
               (selectedChange)="changeFiltre($event)"
               [(selected)]="filtrerSelected">
-              <nb-option value="ALL" >Ensemble des adherents</nb-option>
+              <nb-option value="ALL" >Tous les adhérents</nb-option>
               <nb-option value="OK" >Participe</nb-option>
-              <nb-option value="NOK">Participe pas</nb-option>
+              <nb-option value="NOK">Ne participe pas</nb-option>
               <nb-option value="WAIT">En attente</nb-option>
             </nb-select>
           </div>
@@ -29,8 +30,8 @@
 
 
         <div class="row show-grid">
-          <div class="col-sm-4">Nom prénon de l'adhérent</div>
-          <div class="col-sm-4">Participant / Participe pas</div>
+          <div class="col-sm-4">Adhérent</div>
+          <div class="col-sm-4">Réponse</div>
           <div class="col-sm-4">En attente</div>
 
         </div>
@@ -40,12 +41,12 @@
               <div class="col-sm-4">
                 @if (participantEvenement.lienPhotoProfil != null) {
                   <div class="circular--landscape">
-                    <img src="{{url_photo_profil}}{{participantEvenement.lienPhotoProfil}}"/>
+                    <img alt="" src="{{url_photo_profil}}{{participantEvenement.lienPhotoProfil}}"/>
                   </div>
                 }
                 @if (participantEvenement.lienPhotoProfil == null) {
                   <div class="circular--landscape">
-                    <img src="assets/images/user-profile.png"/>
+                    <img alt="" src="assets/images/user-profile.png"/>
                   </div>
                 }
                 {{participantEvenement.nom}} {{participantEvenement.prenom}}
@@ -73,7 +74,7 @@
                     Participe
                   }
                   @if (!modificationParticipation && participantEvenement.statutParticipation == 2) {
-                    Participe pas
+                    Ne participe pas
                   }
                 }
               </div>
@@ -87,7 +88,7 @@
                   </button>
                   <button status='warning' type="submit" nbButton
                     (click)="indiquerParticipeEvenement(participantEvenement.id, 2)">
-                    Participe pas
+                    Ne participe pas
                   </button>
                 }
                 <!-- si la personne n'a pas le droit de modifier les statuts des participatsions -->

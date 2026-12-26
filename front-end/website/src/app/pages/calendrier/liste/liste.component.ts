@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {FullCalendarComponent} from '@fullcalendar/angular';
 import frLocale from '@fullcalendar/core/locales/fr';
 import {CalendarOptions, DateSelectArg, EventClickArg, EventApi} from '@fullcalendar/core';
 import {AgendaService} from '../../../../api/generated/utilitaire/services/agenda.service';
@@ -23,7 +24,36 @@ import interactionPlugin from "@fullcalendar/interaction";
     templateUrl: './liste.component.html',
     standalone: false
 })
-export class ListeComponent implements OnInit {
+export class ListeComponent implements OnInit, OnDestroy {
+  @ViewChild('calendarPanel', {static: true}) panel: ElementRef<HTMLElement>;
+  @ViewChild(FullCalendarComponent) calendar?: FullCalendarComponent;
+  private previousWidth = 0;
+  private readonly observer = new ResizeObserver(() => {
+    const width = this.panel.nativeElement.clientWidth;
+    const api = this.calendar?.getApi();
+    if (!width || !api || width === this.previousWidth) return;
+
+    const previousDefault = this.defaultView(this.previousWidth);
+    if ((width < 576) !== (this.previousWidth < 576)) {
+      api.setOption('height', width < 576 ? 'auto' : '75vh');
+    }
+    this.previousWidth = width;
+    // Respecter la vue choisie manuellement lors d'un changement de largeur.
+    if (api.view.type === previousDefault && previousDefault !== this.defaultView(width)) {
+      api.changeView(this.defaultView(width));
+    }
+    api.updateSize();
+  });
+
+  private defaultView(width: number): string {
+    if (width < 576) return 'listWeek';
+    return width < 992 || this.calendarOptions.selectable ? 'timeGridWeek' : 'dayGridMonth';
+  }
+
+  ngOnDestroy(): void {
+    this.observer.disconnect();
+  }
+
   adherent: Adherent;
   role: string;
 
@@ -104,72 +134,41 @@ export class ListeComponent implements OnInit {
 
           });
 
-          this.calendarVisible = true;
-
-          if ((this.role === 'ADMIN') || (this.role === 'CONSEIL')) {
-            this.calendarOptions = {
-              plugins: [  dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin,],
-              headerToolbar: {
-                left: 'prev,next today',
-                center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-              },
-              initialView: 'timeGridWeek',
-              scrollTime: '11:00:00',
-              weekends: true,
-              editable: true,
-              selectable: true,
-              selectMirror: true,
-              dayMaxEvents: true,
+          const canUpdate = this.role === 'ADMIN' || this.role === 'CONSEIL';
+          const canSelect = canUpdate || this.role === 'RES_ATELIER';
+          this.previousWidth = this.panel.nativeElement.clientWidth;
+          this.calendarOptions = {
+            plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
+            headerToolbar: {
+              left: 'prev,next today',
+              center: 'title',
+              right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
+            },
+            height: this.previousWidth < 576 ? 'auto' : '75vh',
+            scrollTime: canSelect ? '11:00:00' : '06:00:00',
+            views: {
+              timeGrid: {dayHeaderFormat: {weekday: 'short', day: 'numeric'}},
+            },
+            weekends: true,
+            editable: canSelect,
+            selectable: canSelect,
+            selectMirror: canSelect,
+            dayMaxEvents: true,
+            eventClick: this.handleEventClick.bind(this),
+            locale: frLocale,
+            events: this.initialEvent,
+            ...(canSelect && {
               select: this.handleDateSelect.bind(this),
-              eventClick: this.handleEventClick.bind(this),
               eventsSet: this.handleEvents.bind(this),
+            }),
+            ...(canUpdate && {
               eventDrop: this.updateEvent.bind(this),
               eventResize: this.updateEvent.bind(this),
-              locale: frLocale,
-              events: this.initialEvent,
-            };
-          } else if (this.role === 'RES_ATELIER') {
-            this.calendarOptions = {
-              plugins: [  dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin,],
-              headerToolbar: {
-                left: 'prev,next today',
-                center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-              },
-              initialView: 'timeGridWeek',
-              scrollTime: '11:00:00',
-              weekends: true,
-              editable: true,
-              selectable: true,
-              selectMirror: true,
-              dayMaxEvents: true,
-              select: this.handleDateSelect.bind(this),
-              eventClick: this.handleEventClick.bind(this),
-              eventsSet: this.handleEvents.bind(this),
-              locale: frLocale,
-              events: this.initialEvent,
-            };
-          } else {
-            this.calendarOptions = {
-              plugins: [  dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin,],
-              headerToolbar: {
-                left: 'prev,next today',
-                center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-              },
-              initialView: 'dayGridMonth',
-              weekends: true,
-              editable: false,
-              selectable: false,
-              selectMirror: false,
-              dayMaxEvents: true,
-              eventClick: this.handleEventClick.bind(this),
-              locale: frLocale,
-              events: this.initialEvent,
-            };
-          }
-          // Le evenementcalendrier peut-etre affiché
+            }),
+          };
+          this.calendarOptions.initialView = this.defaultView(this.previousWidth);
+          this.calendarVisible = true;
+          this.observer.observe(this.panel.nativeElement);
           this.loading = false;
 
         },

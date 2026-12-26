@@ -5,7 +5,7 @@
   <!-- Encart infos de l'association -->
   <!-- ----------------------------------------------------------------- -->
   @if (actualite.length > 0 || gestionEncartActualit) {
-    <div class="col-md-auto col-lg-12 col-xxxl-12">
+    <div class="col-12">
       <nb-card class="list-card" accent="info">
         <nb-card-header>Actualité de l'association</nb-card-header>
         <nb-card-body>
@@ -16,8 +16,10 @@
               </div>
               <div class="col-sm-2">
                 @if (gestionEncartActualit) {
-                  <nb-icon class="action-icon" icon="trash-2" (click)="supprimerEncart(actualite[0].id)"
-                  nbPopover="Supprimer le message" nbPopoverTrigger="hint" nbPopoverPlacement="top"></nb-icon>
+                  <button nbButton ghost status="danger" aria-label="Supprimer le message"
+                    (click)="supprimerEncart(actualite[0].id)">
+                    <nb-icon icon="trash-2"></nb-icon>
+                  </button>
                 }
               </div>
             </div>
@@ -74,8 +76,8 @@
   <!-- ----------------------------------------------------------------- -->
   <!-- TDB les participations en attente de confirmation -->
   <!-- ----------------------------------------------------------------- -->
-  <div class="col-xxxl-9 col-xxl-8 col-lg-7 col-md-6">
-    <nb-card size="large" class="table-card" [nbSpinner]='loadingEvenement'>
+  <div class="col-12 col-lg-7">
+    <nb-card class="table-card" [nbSpinner]='loadingEvenement'>
       <nb-card-header>Mes participations en attente</nb-card-header>
       <nb-card-body>
 
@@ -90,7 +92,7 @@
                   Aucune manifestation a confirmer
                 }
                 @for (manifestation of evenementsAdherent.manifestations; track manifestation) {
-                  <nb-list-item>
+                  <nb-list-item class="response">
                     <label class="label col-sm-3 col-form-label">
                       {{ manifestation.descriptionCourte }} le {{ afficherDate(manifestation.dateDebut) }}
                       à  {{ afficherHeure(manifestation.dateDebut) }}
@@ -143,7 +145,7 @@
             Aucune manifestation a confirmer
           }
           @for (manifestation of listeEvenementsAdherent[0]?.manifestations ?? []; track manifestation) {
-            <nb-list-item>
+            <nb-list-item class="response">
               <label class="label col-sm-3 col-form-label">
                 {{ manifestation.descriptionCourte }} le {{ afficherDate(manifestation.dateDebut) }}
                 à  {{ afficherHeure(manifestation.dateDebut) }}
@@ -192,8 +194,8 @@
   <!-- ----------------------------------------------------------------- -->
   <!-- TDB les derniers documents publiés -->
   <!-- ----------------------------------------------------------------- -->
-  <div class="col-xxxl-3 col-xxl-4 col-lg-5 col-md-6">
-    <nb-card size="large" class="table-card" [nbSpinner]='loadingDocument'>
+  <div class="col-12 col-lg-5">
+    <nb-card class="table-card" [nbSpinner]='loadingDocument'>
       <nb-card-header>Mes derniers documents</nb-card-header>
       <nb-card-body>
 
@@ -220,8 +222,8 @@
 <!-- TDB synthèse des participations aux évènements -->
 <!-- ----------------------------------------------------------------- -->
 @if (accesSynthesParticipation) {
-  <div class="col-xxxl-9 col-xxl-8 col-lg-7 col-md-6">
-    <nb-card size="large" class="table-card" [nbSpinner]='loadingSyntheseEvenement'>
+  <div class="col-12">
+    <nb-card class="table-card" [nbSpinner]='loadingSyntheseEvenement'>
       <nb-card-header>Participation aux évènements</nb-card-header>
       <div echarts [options]="optionsChart" class="echart" [loading]='loadingSyntheseEvenement'
       [autoResize]='true' (chartClick)="accederSyntheseEvenement($event)"></div>

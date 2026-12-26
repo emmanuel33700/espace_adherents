@@ -1,9 +1,11 @@
 <nb-card>
   <nb-card-body [nbSpinner]='loading' >
 
-    @if (calendarVisible) {
-      <full-calendar [options]="calendarOptions"></full-calendar>
-    }
+    <div #calendarPanel class="calendar-panel">
+      @if (calendarVisible) {
+        <full-calendar [options]="calendarOptions"></full-calendar>
+      }
+    </div>
 
   </nb-card-body>
 </nb-card>
