@@ -7,7 +7,7 @@ import { LiensadherentComponent} from './liensadherent/liensadherent.component';
 import { ListeadhesionsComponent} from './listeadhesions/listeadhesions.component';
 import { ListeparticipationsComponent} from './listeparticipations/listeparticipations.component';
 import { ListecommunicationsComponent } from './listecommunications/listecommunications.component';
-import { ConnexionComponent } from './connexion/connexion.component';
+import { AdminComponent } from './admin/admin.component';
 
 const routes: Routes = [{
   path: '',
@@ -34,8 +34,8 @@ const routes: Routes = [{
       component: ListecommunicationsComponent,
     },
     {
-      path: 'connexion',
-      component: ConnexionComponent,
+      path: 'admin',
+      component: AdminComponent,
     },
   ],
 }];

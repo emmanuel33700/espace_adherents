@@ -1,3 +1,6 @@
+import {Router} from '@angular/router';
+import {HttpClient} from '@angular/common/http';
+import {environment} from '../../../../../environments/environment';
 import {Component, HostBinding, OnInit} from '@angular/core';
 import {FormBuilder, NgForm} from '@angular/forms';
 import {RolesService} from '../../../../../api/generated/authorization/services/roles.service';
@@ -11,11 +14,11 @@ import {AdherentService} from '../../../../../api/generated/adherents/services/a
 
 @Component({
     selector: 'ngx-tab2',
-    styleUrls: ['./connexion.component.scss'],
-    templateUrl: './connexion.component.html',
+    styleUrls: ['./admin.component.scss'],
+    templateUrl: './admin.component.html',
     standalone: false
 })
-export class ConnexionComponent implements OnInit {
+export class AdminComponent implements OnInit {
 
   public idAdherent: number = 0;
   adherent: Adherent;
@@ -42,7 +45,48 @@ export class ConnexionComponent implements OnInit {
   // statut activiation compte
   compteActive = false;
 
+  confirmation: string | null = null;
+  suppressionEnCours = false;
+
+  get suppressionAutorisee(): boolean {
+    return localStorage.getItem('ROLE') === 'ADMIN'
+      && this.idAdherent > 0 && this.adherent?.id === this.idAdherent
+      && Number(localStorage.getItem('id_adh_selected')) === this.idAdherent;
+  }
+
+  get texteConfirmation(): string {
+    return 'SUPPRIMER ' + this.idAdherent;
+  }
+
+  supprimerAdherent(): void {
+    if (!this.suppressionAutorisee || this.suppressionEnCours || this.confirmation !== this.texteConfirmation) {
+      return;
+    }
+
+    this.suppressionEnCours = true;
+    this.http.delete(environment.resource_adherents + '/adherent/' + this.idAdherent + '/', {
+      responseType: 'text',
+    }).subscribe({
+      next: () => {
+        if (Number(localStorage.getItem('id_adh_selected')) === this.idAdherent) {
+          localStorage.removeItem('adh_selected');
+          localStorage.removeItem('id_adh_selected');
+        }
+        this.toastrService.success('Adhérent supprimé');
+        this.router.navigateByUrl('/pages/adhsaison/liste', {replaceUrl: true});
+      },
+      error: (error) => {
+        this.loggerService.error(error);
+        this.suppressionEnCours = false;
+        this.confirmation = '';
+        this.toastrService.danger('La suppression de l’adhérent a échoué.');
+      },
+    });
+  }
+
   constructor(
+    private router: Router,
+    private http: HttpClient,
     private formBuilder: FormBuilder,
     private rolesService: RolesService,
     private toastrService: NbToastrService,

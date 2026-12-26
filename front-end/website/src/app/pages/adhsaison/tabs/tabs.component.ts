@@ -51,8 +51,8 @@ export class TabsComponent implements OnInit {
 
     if (role === 'ADMIN') {
       this.tabs.push(    {
-        title: 'Connexion',
-        route: '/pages/adhsaison/tabs/connexion',
+        title: 'Admin',
+        route: '/pages/adhsaison/tabs/admin',
       });
     }
 

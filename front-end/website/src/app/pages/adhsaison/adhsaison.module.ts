@@ -22,7 +22,7 @@ import { LiensadherentComponent} from './tabs/liensadherent/liensadherent.compon
 import { ListeadhesionsComponent} from './tabs/listeadhesions/listeadhesions.component';
 import { ListeparticipationsComponent} from './tabs/listeparticipations/listeparticipations.component';
 import { ListecommunicationsComponent } from './tabs/listecommunications/listecommunications.component';
-import { ConnexionComponent } from './tabs/connexion/connexion.component';
+import { AdminComponent } from './tabs/admin/admin.component';
 import { AjouteradherentComponent } from './ajouteradherent/ajouteradherent.component';
 import { AjouteradhesionComponent } from './ajouteradhesion/ajouteradhesion.component';
 import {NbSecurityModule} from '@nebular/security';
@@ -39,7 +39,7 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
         ListeadhesionsComponent,
         ListeparticipationsComponent,
         ListecommunicationsComponent,
-        ConnexionComponent,
+        AdminComponent,
         AjouteradherentComponent,
         AjouteradhesionComponent,
     ], imports: [FormsModule,
