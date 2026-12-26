@@ -1,4 +1,4 @@
-<nb-card>
+<nb-card class="app-dialog">
   <nb-card-header>Ajouter un répertoire</nb-card-header>
   <nb-card-body>
 
@@ -10,7 +10,6 @@
           @for (error of errors; track error) {
             <li class="alert-message">{{ error }}</li>
           }
-          showMessages
         </ul>
       </nb-alert>
     }
@@ -108,9 +107,4 @@
     </form>
 
   </nb-card-body>
-  <nb-card-footer>
-
-  </nb-card-footer>
-
-
 </nb-card>

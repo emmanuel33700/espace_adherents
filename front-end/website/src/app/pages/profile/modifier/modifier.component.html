@@ -1,7 +1,7 @@
 
 <div class="row">
   <div class="col-md-12">
-    <nb-card [nbSpinner]='loading'>
+    <nb-card class="profile-card" [nbSpinner]='loading'>
       <nb-card-header>Modifier mon profil</nb-card-header>
       <nb-card-body>
 
@@ -12,7 +12,6 @@
               @for (error of errors; track error) {
                 <li class="alert-message">{{ error }}</li>
               }
-              showMessages
             </ul>
           </nb-alert>
         }
@@ -41,13 +40,15 @@
 
               <div class="circular--landscape">
                 @if (user.lienPhotoProfil === null) {
-                  <img src="assets/images/user-profile.png" width="100"/>
+                  <img src="assets/images/user-profile.png" alt="Photo de profil"/>
                 }
                 @if (user.lienPhotoProfil !== null) {
-                  <img [src]="lienPhotoProfil" width="100" />
+                  <img [src]="lienPhotoProfil" alt="Photo de profil" />
                 }
               </div>
-              <nb-icon  icon="edit-outline"  (click)="editerPhoto()" nbPopover="Editer la photo" nbPopoverTrigger="hint" nbPopoverPlacement="top"></nb-icon>
+              <button type="button" nbButton outline (click)="editerPhoto()">
+                <nb-icon icon="edit-outline"></nb-icon> Modifier la photo
+              </button>
 
             </div>
           </div>
@@ -331,20 +332,20 @@
 
           <div class="form-group row">
             <label for="input-accordmail" class="label col-sm-3 col-form-label">Donne accord pour envoyer des emails</label>
-            <nb-checkbox name="accordmail" id="input-accordmail" [(ngModel)]="user.accordMail" [required]="false">
+            <nb-checkbox class="col-sm-9" name="accordmail" id="input-accordmail" [(ngModel)]="user.accordMail" [required]="false">
               Accord
             </nb-checkbox>
           </div>
 
           <div class="form-group row">
             <label for="input-publicContact" class="label col-sm-3 col-form-label">Donne accord pour apparaitre sur le site</label>
-            <nb-checkbox name="publicContact" id="input-publicContact" [(ngModel)]="user.publicContact" [required]="false">
+            <nb-checkbox class="col-sm-9" name="publicContact" id="input-publicContact" [(ngModel)]="user.publicContact" [required]="false">
               Accord
             </nb-checkbox>
           </div>
 
           <div class="form-group row">
-            <label for="input-mail" class="label col-sm-3 col-form-label">Email</label>
+            <span class="label col-sm-3 col-form-label">Email</span>
             <div class="col-sm-9">
               Pour modifier votre e-mail, demander au bureau de l'association
             </div>

@@ -1,5 +1,5 @@
 <nb-layout>
-  <nb-layout-column>
+  <nb-layout-column class="public-page">
 
     <nb-card>
       <nb-card-body>
@@ -19,8 +19,8 @@
         } @else {
           <form (ngSubmit)="submit(form.valid)" #form="ngForm" aria-labelledby="title">
             @if (mode === 'request') {
-              <div class="form-group row">
-                <label for="input-email" class="label col-sm-3 col-form-label">Votre adresse mail</label>
+              <div class="form-control-group">
+                <label for="input-email" class="label">Votre adresse mail</label>
                 <input nbInput
                   [(ngModel)]="user.email"
                   #email="ngModel"

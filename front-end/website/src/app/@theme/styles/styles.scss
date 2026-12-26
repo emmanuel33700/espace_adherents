@@ -31,3 +31,6 @@
 
   @include nb-overrides();
 };
+
+// Shared across themes. Load once after the Nebular defaults.
+@import './responsive';

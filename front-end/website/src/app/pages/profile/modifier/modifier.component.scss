@@ -16,16 +16,18 @@ nb-card.inline-form-card nb-card-body {
 
 
 .circular--landscape {
-  display: inline-block;
   position: relative;
-  width: 200px;
-  height: 200px;
+  width: min(100%, 200px);
+  aspect-ratio: 1;
+  display: block;
+  margin-bottom: 0.75rem;
   overflow: hidden;
   border-radius: 50%;
 }
 
 .circular--landscape img {
-  width: auto;
+  width: 100%;
+  object-fit: cover;
   height: 100%;
 }
 

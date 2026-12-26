@@ -13,7 +13,6 @@ import {
 @Component({
     selector: 'ngx-showcase-dialog',
     templateUrl: 'dialog-ajout-evenement.component.html',
-    styleUrls: ['dialog-ajout-evenement.component.scss'],
     standalone: false
 })
 export class DialogAjoutEvenementComponent implements OnInit {

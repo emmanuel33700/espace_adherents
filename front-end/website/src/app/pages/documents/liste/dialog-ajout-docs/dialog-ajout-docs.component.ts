@@ -9,7 +9,6 @@ import {validatePdfFile} from './pdf-validation';
 @Component({
     selector: 'ngx-showcase-dialog',
     templateUrl: 'dialog-ajout-docs.component.html',
-    styleUrls: ['dialog-ajout-docs.component.scss'],
     standalone: false
 })
 export class DialogAjoutDocsComponent {

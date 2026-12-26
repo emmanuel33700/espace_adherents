@@ -1,4 +1,4 @@
-<nb-card>
+<nb-card class="app-dialog">
   <nb-card-header>Ajouter un document</nb-card-header>
   <nb-card-body>
     <nb-stepper #stepper>
@@ -11,7 +11,6 @@
               @for (error of errors; track error) {
                 <li class="alert-message">{{ error }}</li>
               }
-              showMessages
             </ul>
           </nb-alert>
         }
@@ -119,7 +118,6 @@
               @for (error of errors; track error) {
                 <li class="alert-message">{{ error }}</li>
               }
-              showMessages
             </ul>
           </nb-alert>
         }
@@ -163,9 +161,4 @@
     </nb-stepper>
 
   </nb-card-body>
-  <nb-card-footer>
-
-  </nb-card-footer>
-
-
 </nb-card>
