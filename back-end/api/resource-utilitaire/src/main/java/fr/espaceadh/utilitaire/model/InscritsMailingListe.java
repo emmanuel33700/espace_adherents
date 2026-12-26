@@ -62,8 +62,8 @@ public class InscritsMailingListe   {
   @JsonProperty("email")
   private String email = null;
 
-  @JsonProperty("lienPhotoProfil")
-  private String lienPhotoProfil = null;
+  @JsonProperty(value = "hasPhotoProfil", access = JsonProperty.Access.READ_ONLY)
+  private boolean hasPhotoProfil;
 
   @JsonProperty("accordMail")
   private Boolean accordMail = null;
@@ -172,23 +172,13 @@ public class InscritsMailingListe   {
     this.email = email;
   }
 
-  public InscritsMailingListe lienPhotoProfil(String lienPhotoProfil) {
-    this.lienPhotoProfil = lienPhotoProfil;
-    return this;
+  @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Photo disponible pour le demandeur")
+  public boolean getHasPhotoProfil() {
+    return hasPhotoProfil;
   }
 
-  /**
-   * lien vers la photo de profile
-   * @return lienPhotoProfil
-   **/
-  @Schema(example = "photo.jpg", description = "lien vers la photo de profile")
-  
-    public String getLienPhotoProfil() {
-    return lienPhotoProfil;
-  }
-
-  public void setLienPhotoProfil(String lienPhotoProfil) {
-    this.lienPhotoProfil = lienPhotoProfil;
+  public void setHasPhotoProfil(boolean available) {
+    this.hasPhotoProfil = available;
   }
 
   public InscritsMailingListe accordMail(Boolean accordMail) {
@@ -282,7 +272,7 @@ public class InscritsMailingListe   {
         Objects.equals(this.nom, inscritsMailingListe.nom) &&
         Objects.equals(this.prenom, inscritsMailingListe.prenom) &&
         Objects.equals(this.email, inscritsMailingListe.email) &&
-        Objects.equals(this.lienPhotoProfil, inscritsMailingListe.lienPhotoProfil) &&
+        Objects.equals(this.hasPhotoProfil, inscritsMailingListe.hasPhotoProfil) &&
         Objects.equals(this.accordMail, inscritsMailingListe.accordMail) &&
         Objects.equals(this.publicContact, inscritsMailingListe.publicContact) &&
         Objects.equals(this.adhesionsSaisonCourante, inscritsMailingListe.adhesionsSaisonCourante) &&
@@ -291,7 +281,7 @@ public class InscritsMailingListe   {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, civilite, nom, prenom, email, lienPhotoProfil, accordMail, publicContact, adhesionsSaisonCourante, statutParticipation);
+    return Objects.hash(id, civilite, nom, prenom, email, hasPhotoProfil, accordMail, publicContact, adhesionsSaisonCourante, statutParticipation);
   }
 
   @Override
@@ -304,7 +294,7 @@ public class InscritsMailingListe   {
     sb.append("    nom: ").append(toIndentedString(nom)).append("\n");
     sb.append("    prenom: ").append(toIndentedString(prenom)).append("\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
-    sb.append("    lienPhotoProfil: ").append(toIndentedString(lienPhotoProfil)).append("\n");
+    sb.append("    hasPhotoProfil: ").append(toIndentedString(hasPhotoProfil)).append("\n");
     sb.append("    accordMail: ").append(toIndentedString(accordMail)).append("\n");
     sb.append("    publicContact: ").append(toIndentedString(publicContact)).append("\n");
     sb.append("    adhesionsSaisonCourante: ").append(toIndentedString(adhesionsSaisonCourante)).append("\n");

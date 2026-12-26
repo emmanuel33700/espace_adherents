@@ -89,8 +89,8 @@ public class ParticipantsEvenement   {
   @JsonProperty("dateNaissance")
   private String dateNaissance = null;
 
-  @JsonProperty("lienPhotoProfil")
-  private String lienPhotoProfil = null;
+  @JsonProperty(value = "hasPhotoProfil", access = JsonProperty.Access.READ_ONLY)
+  private boolean hasPhotoProfil;
 
   @JsonProperty("accordMail")
   private Boolean accordMail = null;
@@ -411,23 +411,13 @@ public class ParticipantsEvenement   {
     this.dateNaissance = dateNaissance;
   }
 
-  public ParticipantsEvenement lienPhotoProfil(String lienPhotoProfil) {
-    this.lienPhotoProfil = lienPhotoProfil;
-    return this;
+  @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Photo disponible pour le demandeur")
+  public boolean getHasPhotoProfil() {
+    return hasPhotoProfil;
   }
 
-  /**
-   * lien vers la photo de profile
-   * @return lienPhotoProfil
-   **/
-  @Schema(example = "photo.jpg", description = "lien vers la photo de profile")
-  
-    public String getLienPhotoProfil() {
-    return lienPhotoProfil;
-  }
-
-  public void setLienPhotoProfil(String lienPhotoProfil) {
-    this.lienPhotoProfil = lienPhotoProfil;
+  public void setHasPhotoProfil(boolean available) {
+    this.hasPhotoProfil = available;
   }
 
   public ParticipantsEvenement accordMail(Boolean accordMail) {
@@ -587,7 +577,7 @@ public class ParticipantsEvenement   {
         Objects.equals(this.email, participantsEvenement.email) &&
         Objects.equals(this.profession, participantsEvenement.profession) &&
         Objects.equals(this.dateNaissance, participantsEvenement.dateNaissance) &&
-        Objects.equals(this.lienPhotoProfil, participantsEvenement.lienPhotoProfil) &&
+        Objects.equals(this.hasPhotoProfil, participantsEvenement.hasPhotoProfil) &&
         Objects.equals(this.accordMail, participantsEvenement.accordMail) &&
         Objects.equals(this.publicContact, participantsEvenement.publicContact) &&
         Objects.equals(this.commentaire, participantsEvenement.commentaire) &&
@@ -599,7 +589,7 @@ public class ParticipantsEvenement   {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, civilite, nom, prenom, adresse1, adresse2, codePostal, ville, telMaison, telTravail, telPortable, email, profession, dateNaissance, lienPhotoProfil, accordMail, publicContact, commentaire, dateEnregistrement, dateMiseAJour, adhesionsSaisonCourante, statutParticipation);
+    return Objects.hash(id, civilite, nom, prenom, adresse1, adresse2, codePostal, ville, telMaison, telTravail, telPortable, email, profession, dateNaissance, hasPhotoProfil, accordMail, publicContact, commentaire, dateEnregistrement, dateMiseAJour, adhesionsSaisonCourante, statutParticipation);
   }
 
   @Override
@@ -621,7 +611,7 @@ public class ParticipantsEvenement   {
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
     sb.append("    profession: ").append(toIndentedString(profession)).append("\n");
     sb.append("    dateNaissance: ").append(toIndentedString(dateNaissance)).append("\n");
-    sb.append("    lienPhotoProfil: ").append(toIndentedString(lienPhotoProfil)).append("\n");
+    sb.append("    hasPhotoProfil: ").append(toIndentedString(hasPhotoProfil)).append("\n");
     sb.append("    accordMail: ").append(toIndentedString(accordMail)).append("\n");
     sb.append("    publicContact: ").append(toIndentedString(publicContact)).append("\n");
     sb.append("    commentaire: ").append(toIndentedString(commentaire)).append("\n");

@@ -1,5 +1,6 @@
 package fr.espaceadh.utilitaire.controller;
 
+import fr.espaceadh.adherents.service.PhotoService;
 import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.dto.CiviliteEnum;
 import fr.espaceadh.adherents.service.AdherentListeDiffusionService;
@@ -39,6 +40,9 @@ import org.springframework.web.multipart.MultipartFile;
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2021-08-15T13:08:44.732Z[GMT]")
 @RestController
 public class DiffusionApiController implements DiffusionApi {
+    @Autowired
+    private PhotoService photos;
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DiffusionApiController.class);
 
@@ -230,7 +234,7 @@ public class DiffusionApiController implements DiffusionApi {
         inscritsMailingListe.setAccordMail(dto.isAccordMail());
         inscritsMailingListe.setPublicContact(dto.isPublicContact());
         inscritsMailingListe.adhesionsSaisonCourante(dto.isAdhesionSaisonCourante());
-        inscritsMailingListe.setLienPhotoProfil(dto.getLienPhotoProfil());
+        inscritsMailingListe.setHasPhotoProfil(photos.available(dto));
 
         return inscritsMailingListe;
 

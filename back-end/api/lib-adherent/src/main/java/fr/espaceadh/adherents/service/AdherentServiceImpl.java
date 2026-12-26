@@ -237,9 +237,7 @@ public class AdherentServiceImpl implements AdherentService{
     @Override
     @Transactional(readOnly = false, propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public boolean updateLienPhotoAdherent(long idAdherent, String nomPhoto) {
-        AdherentDto adherentDto = adherentsDAO.getAdherentByID(idAdherent);
-        adherentDto.setLienPhotoProfil(nomPhoto);
-        return this.adherentsDAO.updateAdherents(adherentDto);
+        return adherentsDAO.updatePhoto(idAdherent, nomPhoto);
     }
 
     /**

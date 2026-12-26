@@ -95,11 +95,9 @@ public class AdherentMethodSecurityExpressionRoot extends CustomMethodSecurityEx
 
         AdherentDto adhRepresentant = adherentService.recupererAdherent(username);
 
+        if (adhRepresentant == null || adhRepresentant.getId() == null) return false;
         LienAdherentsDto lienADh = adherentService.getLienAdherent(adhRepresentant.getId(), idAdh);
-        if (lienADh != null && lienADh.getIdAdhRepresentant() == adhRepresentant.getId() && lienADh.getIdAdhRepresente() == idAdh) {
-            return true;
-        }
-
-        return false;
+        return lienADh != null && adhRepresentant.getId().equals(lienADh.getIdAdhRepresentant())
+                && idAdh.equals(lienADh.getIdAdhRepresente());
     }
 }

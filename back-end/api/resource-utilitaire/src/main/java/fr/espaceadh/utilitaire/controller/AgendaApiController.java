@@ -1,5 +1,6 @@
 package fr.espaceadh.utilitaire.controller;
 
+import fr.espaceadh.adherents.service.PhotoService;
 import fr.espaceadh.utilitaire.model.Evenement;
 import fr.espaceadh.utilitaire.model.ListeEvenements;
 import tools.jackson.databind.ObjectMapper;
@@ -39,6 +40,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2021-03-02T08:30:39.723Z[GMT]")
 @RestController
 public class AgendaApiController implements AgendaApi {
+    @Autowired
+    private PhotoService photos;
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AgendaApiController.class);
 
@@ -400,7 +404,7 @@ public class AgendaApiController implements AgendaApi {
         model.setEmail(dto.getEmail());
         model.setProfession(dto.getProfession());
         model.setDateNaissance(this.dateToStringAvecMS(dto.getDateNaissance()));
-        model.setLienPhotoProfil(dto.getLienPhotoProfil());
+        model.setHasPhotoProfil(photos.available(dto));
         model.setAccordMail(dto.isAccordMail());
         model.setPublicContact(dto.isPublicContact());
         model.setCommentaire(dto.getCommentaire());

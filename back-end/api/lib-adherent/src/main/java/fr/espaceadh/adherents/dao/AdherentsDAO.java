@@ -153,4 +153,5 @@ public interface AdherentsDAO {
      * @return
      */
     public Collection<AdherentDto> recupererListeNonAdherentSaison();
+    boolean updatePhoto(long id, String key);
 }

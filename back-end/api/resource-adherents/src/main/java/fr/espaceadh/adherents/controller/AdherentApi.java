@@ -820,21 +820,17 @@ public interface AdherentApi {
     ResponseEntity<Void> updateUser(@Parameter(in = ParameterIn.PATH, description = "id de l'adherent", required=true, schema=@Schema()) @PathVariable("idadh") Long idadh, @Parameter(in = ParameterIn.DEFAULT, description = "Objet adherent", required=true, schema=@Schema()) @Valid @RequestBody Adherent body);
 
     
-        @Operation(summary = "Mise à jour de la photo de l'adhérent", description = "Mise à jour de la photo de l'adhérent", security = {
-        @SecurityRequirement(name = "oAuth", scopes = {
-            "ress-adherent-admin",
-"ress-adherent-read",
-"ress-adherent-write",
-"ress-adherent-del",
-"ress-adhesion-admin",
-"ress-adhesion-read",
-"ress-adhesion-write",
-"ress-adhesion-del",
-"ress-manifestation-admin",
-"ress-manifestation-read",
-"ress-manifestation-write",
-"ress-manifestation-del",
-"ress-communication-read"        })    }, tags={ "adherent" })
+    @Operation(operationId = "getUserPhoto", tags = "adherent", summary = "Photo de profil privée",
+            security = @SecurityRequirement(name = "oAuth", scopes = "ress-adherent-read"))
+    @ApiResponse(responseCode = "200", description = "Photo PNG",
+            content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")))
+    @RequestMapping(value = "/adherent/{idadh}/photo", produces = "image/png", method = RequestMethod.GET)
+    @PreAuthorize("hasAuthority('SCOPE_ress-adherent-read') and (isDansGroupe('ADHERENT'))")
+    ResponseEntity<byte[]> getUserPhoto(@Parameter(required = true, schema = @Schema(minimum = "1", format = "int64"))
+                                        @PathVariable("idadh") Long idadh);
+
+    @Operation(operationId = "updateUserPhoto", summary = "Mise à jour de la photo de l'adhérent",
+            security = @SecurityRequirement(name = "oAuth", scopes = "ress-adherent-write"), tags = "adherent")
     @ApiResponses(value = { 
         @ApiResponse(responseCode = "200", description = "Operation réussie"),
         
@@ -851,7 +847,7 @@ public interface AdherentApi {
         produces = { "application/json" }, 
         consumes = { "multipart/form-data" }, 
         method = RequestMethod.PUT)
-    @PreAuthorize("hasAuthority('SCOPE_ress-adherent-read') and (isDansGroupe('CONSEIL') or isProprietraireOuPeutAgirSurDonnee(#idadh) )")
+    @PreAuthorize("hasAuthority('SCOPE_ress-adherent-write') and (hasAnyAuthority('CONSEIL','ROLE_CONSEIL') or isProprietraireOuPeutAgirSurDonnee(#idadh) )")
     ResponseEntity<Void> updateUserPhoto(@Parameter(in = ParameterIn.PATH, description = "id de l'adherent", required=true, schema=@Schema()) @PathVariable("idadh") Long idadh, @Parameter(in = ParameterIn.DEFAULT, description = "", required=true,schema=@Schema()) @RequestParam(value="fileName", required=true)  String fileName, @Parameter(description = "file detail") @Valid @RequestPart("file") MultipartFile file);
     
 }

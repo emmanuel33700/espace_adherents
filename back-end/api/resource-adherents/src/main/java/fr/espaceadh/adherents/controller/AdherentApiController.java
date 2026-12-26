@@ -1,5 +1,6 @@
 package fr.espaceadh.adherents.controller;
 
+import fr.espaceadh.adherents.service.PhotoService;
 import fr.espaceadh.adherents.model.*;
 import fr.espaceadh.adherents.dto.AdherentDto;
 import fr.espaceadh.adherents.dto.AdherentEvenementDto;
@@ -28,24 +29,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermission;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.TimeZone;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -56,6 +48,9 @@ import org.springframework.web.multipart.MultipartFile;
 @jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2020-11-14T09:31:23.328Z[GMT]")
 @Controller
 public class AdherentApiController implements AdherentApi {
+    @Autowired
+    private PhotoService photos;
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdherentApiController.class);
 
@@ -77,8 +72,6 @@ public class AdherentApiController implements AdherentApi {
     @Autowired
     private AdherentListeDiffusionService adherentListeDiffusionService;
     
-    @Autowired
-    private Environment env;
 
     @org.springframework.beans.factory.annotation.Autowired
     public AdherentApiController(HttpServletRequest request) {
@@ -642,7 +635,6 @@ public class AdherentApiController implements AdherentApi {
         AdherentDto adhnew = this.translateModel(body);
         adhnew.setId(adhold.getId());
         adhnew.setDateEnregistrement(adhold.getDateEnregistrement());
-        adhnew.setLienPhotoProfil(adhold.getLienPhotoProfil());
        // adhnew.setCommentaire(adhold.getCommentaire());
         
         // ajouter l'id de l'utilisateur qui a met à jour l'adhérent
@@ -654,79 +646,34 @@ public class AdherentApiController implements AdherentApi {
         return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
     
-    /**
-     * Mise à jour de la photo de profil de l'adhérent
-     * @param idadh id de l'adhérent
-     * @param fileName nom du fichier
-     * @param file fichier binaire
-     * @return 
-     */
+    @Override
+    public ResponseEntity<byte[]> getUserPhoto(@PathVariable("idadh") Long idadh) {
+        if (idadh < 1) return ResponseEntity.badRequest().build();
+        byte[] bytes = photos.read(idadh);
+        if (bytes == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().header("Cache-Control", "private, no-store")
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(org.springframework.http.MediaType.IMAGE_PNG).body(bytes);
+    }
+
+    @Override
     public ResponseEntity<Void> updateUserPhoto(@Parameter(in = ParameterIn.PATH, description = "id de l'adherent", required=true, schema=@Schema()) @PathVariable("idadh") Long idadh,@Parameter(in = ParameterIn.DEFAULT, description = "", required=true,schema=@Schema()) @RequestParam(value="fileName", required=true)  String fileName,@Parameter(description = "file detail") @Valid @RequestPart("file") MultipartFile file) {
-        String accept = request.getHeader("Accept");
-        
-       LOGGER.info("userid {}, fileName {}", idadh, fileName);
-
+        if (idadh < 1) return ResponseEntity.badRequest().build();
+        byte[] png;
+        try (var input = file.getInputStream()) {
+            png = PhotoService.png(input);
+        } catch (IOException e) {
+            return ResponseEntity.badRequest().build();
+        }
         try {
-            
-            // Supression de l'ancien fichier
-            boolean resultDel = this.deleteFilesForPathByPrefix(env.getProperty("folder.path.photo.profil"), idadh.toString());
-            if (!resultDel) {
-                LOGGER.error("Erreur lors de la supression du fichier avec le préfix {}", idadh.toString());
-                return new ResponseEntity<Void>(HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-
-            // création du nouveau fichier
-            StringBuilder cheminFichier = new StringBuilder();
-            cheminFichier.append(env.getProperty("folder.path.photo.profil"));
-            cheminFichier.append("/");
-            cheminFichier.append(fileName);
-
-            LOGGER.info("Enregistrement du fichier : {}", cheminFichier.toString());
-
-            Files.copy(file.getInputStream(), Paths.get(cheminFichier.toString()), StandardCopyOption.REPLACE_EXISTING);
-            
-            Set<PosixFilePermission> perms = new HashSet<>();
-            perms.add(PosixFilePermission.OWNER_READ);
-            perms.add(PosixFilePermission.OWNER_WRITE);
-
-            perms.add(PosixFilePermission.OTHERS_READ);
-
-            perms.add(PosixFilePermission.GROUP_READ);
-
-            Files.setPosixFilePermissions(Paths.get(cheminFichier.toString()), perms);
-            
-            // Màj de la BD avec le nouveau nom du fichier
-            this.adherentService.updateLienPhotoAdherent(idadh, fileName);
-            
-        } catch (IOException ex) {
-            LOGGER.error("Erreur copie fichier {}", ex);
-            return new ResponseEntity<Void>(HttpStatus.INTERNAL_SERVER_ERROR);
+            if (!photos.save(idadh, png)) return ResponseEntity.notFound().build();
+            return ResponseEntity.ok().build();
+        } catch (IOException e) {
+            LOGGER.error("Échec du stockage photo pour adhérent {}", idadh);
+            return ResponseEntity.internalServerError().build();
         }
-        
-        return new ResponseEntity<>(HttpStatus.OK);
     }
-    
 
-    /**
-     * Supression d'un fichier avec préfix
-     * @param path
-     * @param prefix
-     * @return 
-     */
-    private boolean deleteFilesForPathByPrefix(final String path, final String prefix) {
-    boolean success = true;
-    try (DirectoryStream<Path> newDirectoryStream = Files.newDirectoryStream(Paths.get(path), prefix + "*")) {
-        for (final Path newDirectoryStreamItem : newDirectoryStream) {
-            Files.delete(newDirectoryStreamItem);
-        }
-    } catch (final Exception e) {
-        success = false;
-        LOGGER.error(e.getMessage());
-    }
-    return success;
-}
-
-    
     /**
      * transformer le model adherent en dto adherent
      */
@@ -791,7 +738,7 @@ public class AdherentApiController implements AdherentApi {
         model.setEmail(adherent.getEmail());
         model.setProfession(adherent.getProfession());
         model.setDateNaissance(this.dateToStringAvecMS(adherent.getDateNaissance()));
-        model.setLienPhotoProfil(adherent.getLienPhotoProfil());
+        model.setHasPhotoProfil(photos.available(adherent));
         model.setAccordMail(adherent.isAccordMail());
         model.setPublicContact(adherent.isPublicContact());
         model.setCommentaire(adherent.getCommentaire());

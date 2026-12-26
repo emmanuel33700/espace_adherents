@@ -374,6 +374,11 @@ public class AdherentsDAOImpl extends JdbcDaoSupport implements AdherentsDAO{
 
 
     @Override
+    public boolean updatePhoto(long id, String key) {
+        return getJdbcTemplate().update("UPDATE public.t_adherents SET link_picture=? WHERE id_adherents=?", key, id) == 1;
+    }
+
+    @Override
     public boolean updateAdherents(AdherentDto adherentDto) {
         StringBuilder query = new StringBuilder();
         query.append(" UPDATE public.t_adherents ");
@@ -391,7 +396,6 @@ public class AdherentsDAOImpl extends JdbcDaoSupport implements AdherentsDAO{
         query.append("	tel3=?, ");
         query.append("	date_maissance=?, ");
         query.append("	profession=?, ");
-        query.append("	link_picture=?, ");
         query.append("	public_contact=?, ");
         query.append("	accord_mail=?, ");
         query.append("	commentaire=?, ");
@@ -414,7 +418,6 @@ public class AdherentsDAOImpl extends JdbcDaoSupport implements AdherentsDAO{
             , adherentDto.getTelPortable()
             , adherentDto.getDateNaissance()
             , adherentDto.getProfession()
-            , adherentDto.getLienPhotoProfil()
             , adherentDto.isPublicContact()
             , adherentDto.isAccordMail()
             , adherentDto.getCommentaire()

@@ -11,7 +11,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.core.Authentication;
 
 @Configuration
-@EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
+@EnableMethodSecurity(proxyTargetClass = true, prePostEnabled = true, securedEnabled = true)
 public class AdherentMethodSecurityConfig extends MethodSecurityConfig {
 
     @Autowired

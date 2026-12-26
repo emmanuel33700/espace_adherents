@@ -1,5 +1,6 @@
 package fr.espaceadh.security;
 
+import org.springframework.http.HttpMethod;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.interfaces.RSAPublicKey;
@@ -23,7 +24,10 @@ public class OAuth2ResourceServerConfigJwt {
         return http.cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.PUT, "/adherent/*/photo").hasAuthority("SCOPE_ress-adherent-write")
+                        .requestMatchers("/adherent/*/photo").hasAuthority("SCOPE_ress-adherent-read")
+                        .anyRequest().permitAll())
                 .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(new LegacyJwtAuthenticationConverter())))
                 .build();
     }
