@@ -15,7 +15,7 @@
       <nb-user [nbContextMenu]="userMenu"
                [onlyPicture]="userPictureOnly"
                [name]="user?.name"
-               [picture]="user?.picture">
+               [ngxPhotoProfil]="adherent" #photo="photoProfil" [picture]="photo.url()">
       </nb-user>
     </nb-action>
   </nb-actions>

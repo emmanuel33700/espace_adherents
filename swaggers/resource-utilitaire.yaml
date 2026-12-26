@@ -1612,10 +1612,10 @@ components:
           type: string
           example: '2020-01-18T21:00:00'
           description: date de naissance au format iso8601
-        lienPhotoProfil:
-          type: string
-          description: lien vers la photo de profile
-          example: photo.jpg
+        hasPhotoProfil:
+          type: boolean
+          readOnly: true
+          description: Indique si une photo est disponible pour le demandeur
         accordMail:
           type: boolean
           description: donne son accord pour recevoiur des mails
@@ -1698,10 +1698,10 @@ components:
           minLength: 5
           type: string
           example: test.test@gmail.com
-        lienPhotoProfil:
-          type: string
-          description: lien vers la photo de profile
-          example: photo.jpg
+        hasPhotoProfil:
+          type: boolean
+          readOnly: true
+          description: Indique si une photo est disponible pour le demandeur
         accordMail:
           type: boolean
           description: donne son accord pour recevoiur des mails

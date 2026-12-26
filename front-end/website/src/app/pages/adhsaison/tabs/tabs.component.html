@@ -3,11 +3,10 @@
 
   <div class="col-12">
     <h1>
-      @if (adherent.lienPhotoProfil !== null) {
-        <div class="circular--landscape">
-          <img src="{{url_photo_profil}}{{adherent.lienPhotoProfil}}" width="50"/>
-        </div>
-      }
+      <div class="circular--landscape">
+        <img [ngxPhotoProfil]="adherent" #photo="photoProfil" alt=""
+             [src]="photo.url() || 'assets/images/user-profile.png'"/>
+      </div>
 
     {{ adherent.nom }} {{ adherent.prenom }}</h1>
     <nb-card>

@@ -436,6 +436,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'  
   '/adherent/{idadh}/photo':              
+    get:
+      tags:
+        - adherent
+      summary: Lire la photo de profil de l'adhérent
+      operationId: getUserPhoto
+      security:
+        - oAuth:
+            - ress-adherent-read
+      parameters:
+        - name: idadh
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Photo de profil privée
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Identifiant invalide
+        '401':
+          description: Authentification requise
+        '403':
+          description: Portée de lecture manquante
+        '404':
+          description: Photo absente ou inaccessible
     put:
       tags:
         - adherent
@@ -1440,10 +1472,10 @@ components:
           type: string
           example: '2020-01-18T21:00:00'
           description: date de naissance au format iso8601
-        lienPhotoProfil:
-          type: string
-          description: lien vers la photo de profile
-          example: photo.jpg
+        hasPhotoProfil:
+          type: boolean
+          readOnly: true
+          description: Indique si une photo est disponible pour le demandeur
         accordMail:
           type: boolean
           description: donne son accord pour recevoiur des mails

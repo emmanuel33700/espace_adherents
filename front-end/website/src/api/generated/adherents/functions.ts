@@ -15,6 +15,8 @@ export type { DeleteUser$Params as DeleteUser$Params } from './fn/adherent/delet
 export { deleteUser as deleteUser } from './fn/adherent/delete-user';
 export type { ActiverCompteAdherent$Params as ActiverCompteAdherent$Params } from './fn/adherent/activer-compte-adherent';
 export { activerCompteAdherent as activerCompteAdherent } from './fn/adherent/activer-compte-adherent';
+export type { GetUserPhoto$Params as GetUserPhoto$Params } from './fn/adherent/get-user-photo';
+export { getUserPhoto as getUserPhoto } from './fn/adherent/get-user-photo';
 export type { UpdateUserPhoto$Params as UpdateUserPhoto$Params } from './fn/adherent/update-user-photo';
 export { updateUserPhoto as updateUserPhoto } from './fn/adherent/update-user-photo';
 export type { GetLienAdherent$Params as GetLienAdherent$Params } from './fn/liens-adherents/get-lien-adherent';

@@ -5,7 +5,6 @@ import {NbToastrService} from '@nebular/theme';
 import {Router} from '@angular/router';
 import {ListeDeDiffusionService as  ListeDeDiffusionServiceUtilitaire} from '../../../../../api/generated/utilitaire/services/liste-de-diffusion.service';
 import {ListInscritsMailingListe} from '../../../../../api/generated/utilitaire/models/list-inscrits-mailing-liste';
-import {environment} from '../../../../../environments/environment';
 import {ListeDiffusion } from '../../../../../api/generated/utilitaire/models/liste-diffusion';
 
 @Component({
@@ -35,7 +34,6 @@ export class InscritgpdiffusionsComponent implements OnInit {
 
   listeDiffusion: ListeDiffusion;
 
-  url_photo_profil: string = environment.url_photo_profil;
 
 
 

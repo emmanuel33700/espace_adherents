@@ -42,12 +42,12 @@ export interface Adherent {
    */
   dateNaissance?: string;
   email?: string;
-  id?: number;
 
   /**
-   * lien vers la photo de profile
+   * Indique si une photo est disponible pour le demandeur
    */
-  lienPhotoProfil?: string;
+  hasPhotoProfil?: boolean;
+  id?: number;
   nom?: string;
   prenom?: string;
   profession?: string;

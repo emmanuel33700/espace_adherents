@@ -1,3 +1,4 @@
+import {PhotoProfilService} from '../../../@core/utils/photo-profil.service';
 import {Component, OnInit, HostBinding} from '@angular/core';
 import {Adherent} from '../../../../api/generated/adherents/models/adherent';
 import {FormBuilder, FormGroup, NgForm} from '@angular/forms';
@@ -6,7 +7,6 @@ import {NbDialogService, NbToastrService} from '@nebular/theme';
 import {LoggerService} from '../../../@core/utils/logger.service';
 import {DateService} from '../../../@core/utils';
 import {DialogPhotoProfilComponent} from './dialog-photo-profil/dialog-photo-profil.component';
-import {environment} from '../../../../environments/environment';
 
 @Component({
     selector: 'ngx-form-layouts',
@@ -17,7 +17,7 @@ import {environment} from '../../../../environments/environment';
 export class ModifierComponent implements OnInit {
   adherent: Adherent;
   form: FormGroup;
-  lienPhotoProfil: string;
+
 
 
   errors: string[] = [];
@@ -37,6 +37,7 @@ export class ModifierComponent implements OnInit {
 
 
   constructor(
+    private photos: PhotoProfilService,
     private formBuilder: FormBuilder,
     private adherentService: AdherentService,
     private toastrService: NbToastrService,
@@ -74,13 +75,6 @@ export class ModifierComponent implements OnInit {
     this.user.commentaire = this.adherent.commentaire;
     this.user.accordMail = this.adherent.accordMail;
     this.user.publicContact = this.adherent.publicContact;
-    this.user.lienPhotoProfil = this.adherent.lienPhotoProfil;
-
-    if (this.adherent.lienPhotoProfil != null) {
-      this.lienPhotoProfil = environment.url_photo_profil + this.adherent.lienPhotoProfil;
-    } else {
-      this.lienPhotoProfil = null;
-    }
     this.loading = false;
   }
 
@@ -169,17 +163,13 @@ export class ModifierComponent implements OnInit {
       context: {
         idAdherent: this.adherent.id,
       },
-    }).onClose.subscribe(data => {
-      this.adherent = JSON.parse(localStorage.getItem('adherent'));
-
-      if (this.adherent.lienPhotoProfil != null) {
-        this.lienPhotoProfil = environment.url_photo_profil
-          + this.adherent.lienPhotoProfil + '?' + (new Date()).getTime();
-      } else {
-        this.lienPhotoProfil = null;
+    }).onClose.subscribe(saved => {
+      if (saved) {
+        const profile: Adherent = { ...this.adherent, hasPhotoProfil: true };
+        this.adherent = profile;
+        localStorage.setItem('adherent', JSON.stringify(profile));
+        this.photos.refresh(profile.id);
       }
     });
-
-
   }
 }

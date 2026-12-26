@@ -6,7 +6,6 @@ import {Adherent} from '../../../../api/generated/adherents/models';
 import {Adherent2} from '../../../../api/generated/adherents/models';
 import {NbToastrService} from '@nebular/theme';
 import {AdherentService} from '../../../../api/generated/adherents/services/adherent.service';
-import {environment} from '../../../../environments/environment';
 import {CsvdataService} from '../../../@core/utils/csvdata.service';
 
 
@@ -69,7 +68,6 @@ export class ListeComponent implements OnInit {
   adherentsListeComplete: Adherent[] = [];
   isAdherentSaison: boolean;
   adherentSelected: Adherent = {};
-  url_photo_profil: string = environment.url_photo_profil;
 
 
   // Utilisé uniquement pour l'export csv de la saison courante

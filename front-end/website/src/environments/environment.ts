@@ -26,8 +26,6 @@ export const environment = {
   ].join(' '),
 
 
-  // Lien des dépots des photos de profil (attention a mettre le / en fin d'url)
-  url_photo_profil: 'https://apidev.jalle-astro.fr/partage/photosprofil/',
 
   // Lien vers les documents (attention a mettre le / en fin d'url)
   url_document: 'https://apidev.jalle-astro.fr/partage/documents/',

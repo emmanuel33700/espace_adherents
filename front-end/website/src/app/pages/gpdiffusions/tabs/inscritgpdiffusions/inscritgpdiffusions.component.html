@@ -34,16 +34,10 @@
         @for (lstAdherents of listInscritsMailingListe.lstAdherents; track lstAdherents) {
           <nb-list-item>
             <div class="col-sm-4">
-              @if (lstAdherents.lienPhotoProfil !== null) {
-                <div class="circular--landscape">
-                  <img src="{{url_photo_profil}}{{lstAdherents.lienPhotoProfil}}"/>
-                </div>
-              }
-              @if (lstAdherents.lienPhotoProfil === null) {
-                <div class="circular--landscape">
-                  <img src="assets/images/user-profile.png"/>
-                </div>
-              }
+              <div class="circular--landscape">
+                <img [ngxPhotoProfil]="lstAdherents" #photo="photoProfil" alt=""
+                     [src]="photo.url() || 'assets/images/user-profile.png'"/>
+              </div>
               {{lstAdherents.nom}} {{lstAdherents.prenom}}
             </div>
             <div class="col-sm-4">

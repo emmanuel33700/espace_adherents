@@ -39,12 +39,7 @@
             <div class="col-sm-9">
 
               <div class="circular--landscape">
-                @if (user.lienPhotoProfil === null) {
-                  <img src="assets/images/user-profile.png" alt="Photo de profil"/>
-                }
-                @if (user.lienPhotoProfil !== null) {
-                  <img [src]="lienPhotoProfil" alt="Photo de profil" />
-                }
+                <img [ngxPhotoProfil]="adherent" #photo="photoProfil" [src]="photo.url() || 'assets/images/user-profile.png'" alt="Photo de profil"/>
               </div>
               <button type="button" nbButton outline (click)="editerPhoto()">
                 <nb-icon icon="edit-outline"></nb-icon> Modifier la photo

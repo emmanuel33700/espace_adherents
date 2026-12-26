@@ -21,6 +21,8 @@ import { getAdherent } from '../fn/adherent/get-adherent';
 import { GetAdherent$Params } from '../fn/adherent/get-adherent';
 import { getAdherentByMail } from '../fn/adherent/get-adherent-by-mail';
 import { GetAdherentByMail$Params } from '../fn/adherent/get-adherent-by-mail';
+import { getUserPhoto } from '../fn/adherent/get-user-photo';
+import { GetUserPhoto$Params } from '../fn/adherent/get-user-photo';
 import { purgeRgpd } from '../fn/adherent/purge-rgpd';
 import { PurgeRgpd$Params } from '../fn/adherent/purge-rgpd';
 import { updateUser } from '../fn/adherent/update-user';
@@ -280,6 +282,41 @@ export class AdherentService extends BaseService {
     const resp = this.activerCompteAdherent$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `getUserPhoto()` */
+  static readonly GetUserPhotoPath = '/adherent/{idadh}/photo';
+
+  /**
+   * Lire la photo de profil de l'adhérent.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getUserPhoto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getUserPhoto$Response(params: GetUserPhoto$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
+    const obs = getUserPhoto(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Lire la photo de profil de l'adhérent.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getUserPhoto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getUserPhoto(params: GetUserPhoto$Params, context?: HttpContext): Observable<Blob> {
+    const resp = this.getUserPhoto$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 

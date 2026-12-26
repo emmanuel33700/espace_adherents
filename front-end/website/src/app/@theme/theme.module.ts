@@ -1,3 +1,4 @@
+import { PhotoProfilDirective } from './photo-profil.directive';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -69,8 +70,8 @@ const PIPES = [
 ];
 
 @NgModule({
-  imports: [CommonModule, ...NB_MODULES],
-  exports: [CommonModule, ...PIPES, ...COMPONENTS],
+  imports: [CommonModule, PhotoProfilDirective, ...NB_MODULES],
+  exports: [CommonModule, PhotoProfilDirective, ...PIPES, ...COMPONENTS],
   declarations: [...COMPONENTS, ...PIPES],
 })
 export class ThemeModule {

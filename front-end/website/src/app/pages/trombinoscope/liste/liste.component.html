@@ -7,16 +7,10 @@
           <nb-list-item >
             <!-- Photo -->
             <div class="col-sm-2">
-              @if (adherent.lienPhotoProfil !== null) {
-                <div class="circular--landscape">
-                  <img src="{{url_photo_profil}}{{adherent.lienPhotoProfil}}"/>
-                </div>
-              }
-              @if (adherent.lienPhotoProfil === null) {
-                <div class="circular--landscape">
-                  <img src="assets/images/user-profile.png"/>
-                </div>
-              }
+              <div class="circular--landscape">
+                <img [ngxPhotoProfil]="adherent" #photo="photoProfil" alt=""
+                     [src]="photo.url() || 'assets/images/user-profile.png'"/>
+              </div>
             </div>
             <!-- Non et prénom-->
             <div class="col-sm-4">

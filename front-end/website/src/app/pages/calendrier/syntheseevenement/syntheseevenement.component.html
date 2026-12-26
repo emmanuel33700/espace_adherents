@@ -39,16 +39,10 @@
           @for (participantEvenement of participantsEvenementFiltre; track participantEvenement) {
             <nb-list-item>
               <div class="col-sm-4">
-                @if (participantEvenement.lienPhotoProfil != null) {
-                  <div class="circular--landscape">
-                    <img alt="" src="{{url_photo_profil}}{{participantEvenement.lienPhotoProfil}}"/>
-                  </div>
-                }
-                @if (participantEvenement.lienPhotoProfil == null) {
-                  <div class="circular--landscape">
-                    <img alt="" src="assets/images/user-profile.png"/>
-                  </div>
-                }
+                <div class="circular--landscape">
+                  <img [ngxPhotoProfil]="participantEvenement" #photo="photoProfil" alt=""
+                       [src]="photo.url() || 'assets/images/user-profile.png'"/>
+                </div>
                 {{participantEvenement.nom}} {{participantEvenement.prenom}}
               </div>
               <!-- si l'adhérent à déjà donné sa réponse -->

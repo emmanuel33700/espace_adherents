@@ -10,7 +10,6 @@ import {AdherentService} from '../../../../api/generated/adherents/services/adhe
 import {Adherent} from '../../../../api/generated/adherents/models/adherent';
 import { NbAuthService } from '@nebular/auth';
 import {TokenService} from '../../../@core/utils/token.service';
-import {environment} from '../../../../environments/environment';
 
 @Component({
     selector: 'ngx-header',
@@ -27,7 +26,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   public idAdherents: number = 0;
 
 
-  user = { name: 'xxx', picture: null };
+  user = { name: 'xxx' };
 
   currentTheme = 'default';
 
@@ -64,14 +63,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
       () => {
         this.user.name = this.adherent.nom + ' ' + this.adherent.prenom;
 
-        // gestion du lien de la photo de profil
-        if (this.adherent.lienPhotoProfil != null) {
-
-          // TODO variabiliser le lien de la photo de profil
-          this.user.picture = environment.url_photo_profil + this.adherent.lienPhotoProfil;
-        } else {
-          this.user.picture = null;
-        }
       });
 
 

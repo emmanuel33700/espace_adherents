@@ -27,7 +27,8 @@
     "prepush": "npm run lint:ci",
     "release:changelog": "npm run conventional-changelog -- -p angular -i CHANGELOG.md -s",
     "geneapiauth": "ng-openapi-gen --input  src/api/swagger/resource-authorization.yaml --output src/api/generated/authorization/",
-    "geneapiadh": "ng-openapi-gen --input  src/api/swagger/resource-adherents.yaml --output src/api/generated/adherents/"
+    "geneapiadh": "ng-openapi-gen --services true --module ApiModule --promises false --input ../../swaggers/resource-adherents.yaml --output src/api/generated/adherents/",
+    "geneapiutil": "ng-openapi-gen --services true --module ApiModule --promises false --input ../../swaggers/resource-utilitaire.yaml --output src/api/generated/utilitaire/"
   },
   "dependencies": {
     "@angular/animations": "^21.2.26",
