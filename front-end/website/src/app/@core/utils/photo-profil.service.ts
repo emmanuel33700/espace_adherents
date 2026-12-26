@@ -30,8 +30,8 @@ export class PhotoProfilService {
     this.versions.next(versions);
   }
 
-  watch(profile: ProfilPhoto): Observable<string> {
-    const id = profile?.id;
+  watch(profile: ProfilPhoto, eager = false): Observable<string> {
+    const id = Number(profile?.id);
     const viewer = this.token.getIdAdherent();
     if (!viewer || !Number.isSafeInteger(id) || id <= 0) {
       return of(null);
@@ -40,7 +40,7 @@ export class PhotoProfilService {
       map(versions => this.token.getIdAdherent() === viewer ? versions.get(id) || 0 : -1),
       distinctUntilChanged(),
       switchMap(version => {
-        if (version < 0 || (!version && profile.hasPhotoProfil === false)) {
+        if (version < 0 || (!eager && !version && profile.hasPhotoProfil === false)) {
           return of(null);
         }
         return this.load(id, viewer + "/" + id + "/" + version);
