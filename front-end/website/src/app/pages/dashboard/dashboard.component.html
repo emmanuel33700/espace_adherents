@@ -206,8 +206,10 @@
                 <nb-icon icon="file-outline" pack="eva"></nb-icon>
               </span>
               <span class="results">
-                <a href="{{url_documents}}{{ document.lienFichier }}" target="_blank"> {{ document.nom }} </a><span
-              class="caption">{{ document.description }}</span>
+                <button type="button" class="btn btn-link p-0" (click)="telechargement.telechargerFichier(document)">
+                  {{ document.nom }}
+                </button>
+                <span class="caption">{{ document.description }}</span>
             </span>
           </nb-list-item>
         }

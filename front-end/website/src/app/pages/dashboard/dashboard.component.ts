@@ -1,3 +1,4 @@
+import {TelechargementDocumentService} from '../documents/telechargement-document.service';
 import {Component, HostBinding, OnInit} from '@angular/core';
 import {Manifestation} from '../../../api/generated/adherents/models/manifestation';
 import {NbToastrService} from '@nebular/theme';
@@ -16,7 +17,6 @@ import {LiensAdherentsService} from '../../../api/generated/adherents/services/l
 import {AgendaService} from '../../../api/generated/utilitaire/services/agenda.service';
 import {SyntheseEvenement} from '../../../api/generated/utilitaire/models/synthese-evenement';
 import {ActualiteService} from '../../../api/generated/utilitaire/services/actualite.service';
-import {environment} from '../../../environments/environment';
 import {forkJoin, Observable, of} from 'rxjs';
 import {catchError, finalize, map, switchMap} from 'rxjs/operators';
 
@@ -88,7 +88,6 @@ export class DashboardComponent implements OnInit {
   submittedMessageEncart: boolean;
 
 
-  url_documents: string = environment.url_document;
 
   optionsChart : any  = {
     color: ['blue'],
@@ -130,6 +129,7 @@ export class DashboardComponent implements OnInit {
               private loggerService: LoggerService,
               private toastrService: NbToastrService,
               private dateService: DateService,
+              public telechargement: TelechargementDocumentService,
               private documentationService: DocumentationService,
               protected router: Router,
               private liensAdherentsService: LiensAdherentsService,
